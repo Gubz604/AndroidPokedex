@@ -4,6 +4,7 @@ import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.Scaffold
@@ -31,16 +32,24 @@ class MainActivity : ComponentActivity() {
 
 @Composable
 fun PokedexHomeScreen(modifier: Modifier = Modifier) {
-    Text(
-        text = "Gurvir's Pokédex",
-        modifier = modifier
-    )
+    val bulbasaur = Pokemon(id = 1, name = "Bulbasaur")
+
+    Column(modifier = modifier) {
+        Text(text = "Pokedex")
+        PokemonEntry(pokemon = bulbasaur)
+    }
+}
+
+@Composable
+fun PokemonEntry(pokemon: Pokemon, modifier: Modifier = Modifier) {
+    val number = pokemon.id.toString().padStart(3, '0')
+    Text(text = "#$number ${pokemon.name}", modifier = modifier)
 }
 
 
 @Preview(showBackground = true)
 @Composable
-fun GreetingPreview() {
+fun PokedexHomeScreenPreview() {
     PokedexTheme {
         PokedexHomeScreen()
     }
