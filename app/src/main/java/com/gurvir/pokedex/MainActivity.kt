@@ -58,9 +58,13 @@ fun PokedexHomeScreen(modifier: Modifier = Modifier) {
             label = { Text("Search Pokemon") },
             singleLine = true
         )
-        LazyColumn {
-            items(visiblePokemon, key = { pokemon -> pokemon.id }) { pokemon ->
-                PokemonEntry(pokemon = pokemon)
+        if (visiblePokemon.isEmpty()) {
+            Text(text = "No Pokémon found for $query")
+        } else {
+            LazyColumn {
+                items(visiblePokemon, key = { pokemon -> pokemon.id }) { pokemon ->
+                    PokemonEntry(pokemon = pokemon)
+                }
             }
         }
     }
