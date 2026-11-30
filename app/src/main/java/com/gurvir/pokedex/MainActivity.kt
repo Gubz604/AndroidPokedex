@@ -29,6 +29,7 @@ class MainActivity : ComponentActivity() {
             PokedexTheme {
                 Scaffold(modifier = Modifier.fillMaxSize()) { innerPadding ->
                     PokedexHomeScreen(
+                        pokemonList = samplePokemon,
                         modifier = Modifier.padding(innerPadding)
                     )
                 }
@@ -37,14 +38,18 @@ class MainActivity : ComponentActivity() {
     }
 }
 
-@Composable
-fun PokedexHomeScreen(modifier: Modifier = Modifier) {
-    val pokemonList = listOf(
-        Pokemon(id = 1, name = "Bulbasaur"),
-        Pokemon(id = 2, name = "Ivysaur"),
-        Pokemon(id = 3, name = "Venusaur"),
-    )
+private val samplePokemon = listOf(
+    Pokemon(id = 1, name = "Bulbasaur"),
+    Pokemon(id = 2, name = "Ivysaur"),
+    Pokemon(id = 3, name = "Venusaur"),
+)
 
+
+@Composable
+fun PokedexHomeScreen(
+    pokemonList: List<Pokemon>,
+    modifier: Modifier = Modifier
+) {
     var query by rememberSaveable { mutableStateOf("") }
     val visiblePokemon = pokemonList.filter { pokemon ->
         pokemon.name.contains(query, ignoreCase = true)
@@ -81,6 +86,8 @@ fun PokemonEntry(pokemon: Pokemon, modifier: Modifier = Modifier) {
 @Composable
 fun PokedexHomeScreenPreview() {
     PokedexTheme {
-        PokedexHomeScreen()
+        PokedexHomeScreen(
+            pokemonList = listOf(Pokemon(id = 25, name = "Pikachu"))
+        )
     }
 }
