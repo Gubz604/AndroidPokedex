@@ -32,11 +32,17 @@ class MainActivity : ComponentActivity() {
 
 @Composable
 fun PokedexHomeScreen(modifier: Modifier = Modifier) {
-    val bulbasaur = Pokemon(id = 1, name = "Bulbasaur")
+    val pokemonList = listOf(
+        Pokemon(id = 1, name = "Bulbasaur"),
+        Pokemon(id = 2, name = "Ivysaur"),
+        Pokemon(id = 3, name = "Venasaur"),
+    )
 
     Column(modifier = modifier) {
         Text(text = "Pokedex")
-        PokemonEntry(pokemon = bulbasaur)
+        for (pokemon in pokemonList) {
+            PokemonEntry(pokemon = pokemon)
+        }
     }
 }
 
