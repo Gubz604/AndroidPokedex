@@ -1,0 +1,9 @@
+# Local Android SDK path
+/local.properties
+
+# Gradle cache and generated build output
+.gradle/
+build/
+
+# Personal IDE workspace settings
+/.idea/workspace.xml
