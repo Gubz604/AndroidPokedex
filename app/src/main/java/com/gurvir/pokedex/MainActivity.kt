@@ -4,8 +4,10 @@ import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
@@ -19,6 +21,7 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.unit.dp
 import com.gurvir.pokedex.ui.theme.PokedexTheme
 
 class MainActivity : ComponentActivity() {
@@ -39,9 +42,9 @@ class MainActivity : ComponentActivity() {
 }
 
 private val samplePokemon = listOf(
-    Pokemon(id = 1, name = "Bulbasaur"),
-    Pokemon(id = 2, name = "Ivysaur"),
-    Pokemon(id = 3, name = "Venusaur"),
+    Pokemon(id = 1, name = "Bulbasaur", types = listOf("Grass", "Poison")),
+    Pokemon(id = 2, name = "Ivysaur", types = listOf("Grass", "Poison")),
+    Pokemon(id = 3, name = "Venusaur", types = listOf("Grass", "Poison")),
 )
 
 
@@ -51,6 +54,7 @@ fun PokedexHomeScreen(
     modifier: Modifier = Modifier
 ) {
     var query by rememberSaveable { mutableStateOf("") }
+    var expandedPokemonId by rememberSaveable { mutableStateOf<Int?>(null) }
     val visiblePokemon = pokemonList.filter { pokemon ->
         pokemon.name.contains(query, ignoreCase = true)
     }
@@ -68,7 +72,15 @@ fun PokedexHomeScreen(
         } else {
             LazyColumn {
                 items(visiblePokemon, key = { pokemon -> pokemon.id }) { pokemon ->
-                    PokemonEntry(pokemon = pokemon)
+                    val isExpanded = expandedPokemonId == pokemon.id
+
+                    PokemonEntry(
+                        pokemon = pokemon,
+                        isExpanded = isExpanded,
+                        onClick = {
+                            expandedPokemonId = if (isExpanded) null else pokemon.id
+                        }
+                    )
                 }
             }
         }
@@ -76,9 +88,23 @@ fun PokedexHomeScreen(
 }
 
 @Composable
-fun PokemonEntry(pokemon: Pokemon, modifier: Modifier = Modifier) {
+fun PokemonEntry(
+    pokemon: Pokemon,
+    isExpanded: Boolean,
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
     val number = pokemon.id.toString().padStart(3, '0')
-    Text(text = "#$number ${pokemon.name}", modifier = modifier)
+
+
+    Column(
+        modifier = modifier.fillMaxWidth().clickable(onClick = onClick).padding(12.dp)
+    ) {
+        Text(text = "#$number ${pokemon.name}")
+        if (isExpanded) {
+            Text(text = "Type: ${pokemon.types.joinToString(" / ")}")
+        }
+    }
 }
 
 
@@ -87,7 +113,7 @@ fun PokemonEntry(pokemon: Pokemon, modifier: Modifier = Modifier) {
 fun PokedexHomeScreenPreview() {
     PokedexTheme {
         PokedexHomeScreen(
-            pokemonList = listOf(Pokemon(id = 25, name = "Pikachu"))
+            pokemonList = listOf(Pokemon(id = 25, name = "Pikachu", types = listOf("Electric")))
         )
     }
 }
