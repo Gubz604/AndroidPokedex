@@ -12,6 +12,13 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.tooling.preview.Preview
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.items
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.material3.OutlinedTextField
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.setValue
 import com.gurvir.pokedex.ui.theme.PokedexTheme
 
 class MainActivity : ComponentActivity() {
@@ -35,13 +42,26 @@ fun PokedexHomeScreen(modifier: Modifier = Modifier) {
     val pokemonList = listOf(
         Pokemon(id = 1, name = "Bulbasaur"),
         Pokemon(id = 2, name = "Ivysaur"),
-        Pokemon(id = 3, name = "Venasaur"),
+        Pokemon(id = 3, name = "Venusaur"),
     )
+
+    var query by rememberSaveable { mutableStateOf("") }
+    val visiblePokemon = pokemonList.filter { pokemon ->
+        pokemon.name.contains(query, ignoreCase = true)
+    }
 
     Column(modifier = modifier) {
         Text(text = "Pokedex")
-        for (pokemon in pokemonList) {
-            PokemonEntry(pokemon = pokemon)
+        OutlinedTextField(
+            value = query,
+            onValueChange = { newText -> query = newText },
+            label = { Text("Search Pokemon") },
+            singleLine = true
+        )
+        LazyColumn {
+            items(visiblePokemon, key = { pokemon -> pokemon.id }) { pokemon ->
+                PokemonEntry(pokemon = pokemon)
+            }
         }
     }
 }
