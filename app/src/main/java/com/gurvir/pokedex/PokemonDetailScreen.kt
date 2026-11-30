@@ -1,0 +1,49 @@
+package com.gurvir.pokedex
+
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.padding
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.tooling.preview.Preview
+import androidx.compose.ui.unit.dp
+import com.gurvir.pokedex.ui.theme.PokedexTheme
+
+
+@Composable
+fun PokemonDetailScreen(
+    pokemon: Pokemon,
+    modifier: Modifier = Modifier
+) {
+    val number = pokemon.id.toString().padStart(3, '0')
+
+    Column(
+        modifier = modifier.padding(16.dp),
+        verticalArrangement = Arrangement.spacedBy(8.dp)
+    ) {
+        Text(
+            text = "#$number",
+            style = MaterialTheme.typography.headlineLarge
+        )
+        Text(
+            text = pokemon.name,
+            style = MaterialTheme.typography.headlineMedium
+        )
+        Text(
+            text = "Type: ${pokemon.types.joinToString(" / ")}",
+            style = MaterialTheme.typography.headlineSmall
+        )
+    }
+}
+
+@Preview(showBackground = true)
+@Composable
+fun PokemonDetailScreenPreview() {
+    PokedexTheme {
+        PokemonDetailScreen(
+            pokemon = Pokemon(1, "Bulbasaur", listOf("Grass", "Poison"))
+        )
+    }
+}
