@@ -35,7 +35,7 @@ class MainActivity : ComponentActivity() {
             PokedexTheme {
                 Scaffold(modifier = Modifier.fillMaxSize()) { innerPadding ->
                     PokedexHomeScreen(
-                        pokemonList = samplePokemon,
+                        pokemonList = LocalPokemonRepository.getPokemon(),
                         modifier = Modifier.padding(innerPadding)
                     )
                 }
@@ -43,12 +43,6 @@ class MainActivity : ComponentActivity() {
         }
     }
 }
-
-private val samplePokemon = listOf(
-    Pokemon(id = 1, name = "Bulbasaur", types = listOf("Grass", "Poison")),
-    Pokemon(id = 2, name = "Ivysaur", types = listOf("Grass", "Poison")),
-    Pokemon(id = 3, name = "Venusaur", types = listOf("Grass", "Poison")),
-)
 
 @Composable
 fun PokedexHomeScreen(
