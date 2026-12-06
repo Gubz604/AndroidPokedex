@@ -13,43 +13,57 @@ import androidx.compose.ui.Modifier
 import org.json.JSONException
 import java.io.IOException
 
+
+private sealed interface PokemonLoadState {
+    data object Loading : PokemonLoadState
+    data class Success(val pokemon: Pokemon) : PokemonLoadState
+    data class Failure(val message: String) : PokemonLoadState
+}
 @Composable
 fun PokedexApp(modifier: Modifier = Modifier) {
     val localPokemon = LocalPokemonRepository.getPokemon()
-    var pikachu by remember { mutableStateOf<Pokemon?>(null) }
-    var loadMessage by remember { mutableStateOf("Loading Pikachu...") }
     var attempt by remember { mutableStateOf(0) }
-    var canRetry by remember { mutableStateOf(false) }
+
+    var loadState by remember {
+        mutableStateOf<PokemonLoadState>(PokemonLoadState.Loading)
+    }
 
     LaunchedEffect(attempt) {
-        canRetry = false
-        loadMessage = "Loading Pikachu..."
+        loadState = PokemonLoadState.Loading
         try {
-            pikachu = fetchPokemon(25)
-            loadMessage = ""
+            loadState = PokemonLoadState.Success(fetchPokemon(25))
         } catch (error: IOException) {
-            loadMessage = "Couldn’t load Pikachu. You can still browse the local entries."
-            canRetry = true
+            loadState = PokemonLoadState
+                .Failure("Couldn’t load Pikachu. You can still browse the local entries.")
         } catch (error: JSONException) {
-            loadMessage = "PokéAPI returned unreadable Pokémon data."
-            canRetry = true
+            loadState = PokemonLoadState
+                .Failure("PokéAPI returned unreadable Pokémon data.")
         }
     }
 
     Column(modifier = modifier) {
-        if (loadMessage.isNotEmpty()) {
-            Text(loadMessage)
-        }
+        val state = loadState
 
-        if (canRetry) {
-            TextButton(onClick = {
-                canRetry = false
-                attempt++
-            }) {
-                Text("Retry")
+        when (state) {
+            PokemonLoadState.Loading -> Text("Loading Pikachu...")
+            is PokemonLoadState.Success -> Unit
+            is PokemonLoadState.Failure -> {
+                Text(state.message)
+                TextButton(onClick = {
+                    loadState = PokemonLoadState.Loading
+                    attempt++
+                }) {
+                    Text("Retry")
+                }
             }
         }
 
-        PokedexHomeScreen(pokemonList = localPokemon + listOfNotNull(pikachu))
+        val visibleCatalog = if (state is PokemonLoadState.Success) {
+            localPokemon + state.pokemon
+        } else {
+            localPokemon
+        }
+
+        PokedexHomeScreen(pokemonList = visibleCatalog)
     }
 }
