@@ -24,6 +24,7 @@ import androidx.compose.material3.TextButton
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.unit.dp
+import androidx.compose.foundation.lazy.rememberLazyListState
 import com.gurvir.pokedex.ui.theme.PokedexTheme
 
 class MainActivity : ComponentActivity() {
@@ -49,7 +50,6 @@ private val samplePokemon = listOf(
     Pokemon(id = 3, name = "Venusaur", types = listOf("Grass", "Poison")),
 )
 
-
 @Composable
 fun PokedexHomeScreen(
     pokemonList: List<Pokemon>,
@@ -63,6 +63,8 @@ fun PokedexHomeScreen(
     BackHandler(enabled = detailPokemon != null) {
         detailPokemonId = null
     }
+
+    val listState = rememberLazyListState()
 
     if (detailPokemon != null) {
         PokemonDetailScreen(pokemon = detailPokemon, modifier = modifier)
@@ -84,7 +86,7 @@ fun PokedexHomeScreen(
         if (visiblePokemon.isEmpty()) {
             Text(text = "No Pokémon found for $query")
         } else {
-            LazyColumn {
+            LazyColumn(state = listState) {
                 items(visiblePokemon, key = { pokemon -> pokemon.id }) { pokemon ->
                     val isExpanded = expandedPokemonId == pokemon.id
 
