@@ -20,7 +20,10 @@ private sealed interface PokemonLoadState {
     data class Failure(val message: String) : PokemonLoadState
 }
 @Composable
-fun PokedexApp(modifier: Modifier = Modifier) {
+fun PokedexApp(
+    modifier: Modifier = Modifier,
+    loadPokemon: suspend (Int) -> Pokemon = ::fetchPokemon
+    ) {
     val localPokemon = LocalPokemonRepository.getPokemon()
     var attempt by remember { mutableStateOf(0) }
 
@@ -31,7 +34,7 @@ fun PokedexApp(modifier: Modifier = Modifier) {
     LaunchedEffect(attempt) {
         loadState = PokemonLoadState.Loading
         try {
-            loadState = PokemonLoadState.Success(fetchPokemon(25))
+            loadState = PokemonLoadState.Success(loadPokemon(25))
         } catch (error: IOException) {
             loadState = PokemonLoadState
                 .Failure("Couldn’t load Pikachu. You can still browse the local entries.")
