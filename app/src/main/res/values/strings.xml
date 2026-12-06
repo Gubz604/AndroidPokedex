@@ -1,3 +1,9 @@
 <resources>
     <string name="app_name">Pokedex</string>
+    <string name="pokedex_title">Pokédex</string>
+    <string name="search_pokemon_label">Search by name or number</string>
+    <string name="sort_by_number">Sort: Number</string>
+    <string name="sort_by_name">Sort: Name</string>
+    <string name="filter_all_types">All types</string>
+    <string name="no_filter_matches">No Pokémon match these filters.</string>
 </resources>

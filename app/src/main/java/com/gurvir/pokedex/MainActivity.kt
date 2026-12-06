@@ -29,6 +29,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.material3.FilterChip
 import com.gurvir.pokedex.ui.theme.PokedexTheme
+import androidx.compose.ui.res.stringResource
 
 private enum class PokemonSortOrder {
     NUMBER,
@@ -88,11 +89,11 @@ fun PokedexHomeScreen(
     }
 
     Column(modifier = modifier) {
-        Text(text = "Pokedex")
+        Text(text = stringResource(R.string.pokedex_title))
         OutlinedTextField(
             value = query,
             onValueChange = { newText -> query = newText },
-            label = { Text("Search Pokemon") },
+            label = { Text(stringResource(R.string.search_pokemon_label)) },
             singleLine = true
         )
         TextButton(
@@ -103,19 +104,19 @@ fun PokedexHomeScreen(
                 }
             }
         ) {
-            Text(
-                when (sortOrder) {
-                    PokemonSortOrder.NUMBER -> "Sort: Number"
-                    PokemonSortOrder.NAME -> "Sort: Name"
-                }
-            )
+
+            val sortLabelId = when (sortOrder) {
+                PokemonSortOrder.NUMBER -> R.string.sort_by_number
+                PokemonSortOrder.NAME -> R.string.sort_by_name
+            }
+            Text(stringResource(sortLabelId))
         }
         LazyRow {
             item {
                 FilterChip(
                     selected = selectedType == null,
                     onClick = { selectedType = null },
-                    label = { Text("All types") }
+                    label = { Text(stringResource(R.string.filter_all_types)) }
                 )
             }
 
