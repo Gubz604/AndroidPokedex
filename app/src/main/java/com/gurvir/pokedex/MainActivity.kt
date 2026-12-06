@@ -17,6 +17,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
@@ -26,6 +27,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.unit.dp
 import androidx.compose.foundation.lazy.rememberLazyListState
+import androidx.compose.material3.FilterChip
 import com.gurvir.pokedex.ui.theme.PokedexTheme
 
 private enum class PokemonSortOrder {
@@ -61,6 +63,8 @@ fun PokedexHomeScreen(
     var detailPokemonId by rememberSaveable { mutableStateOf<Int?>(null) }
     val detailPokemon = pokemonList.firstOrNull { it.id == detailPokemonId }
     var sortOrder by rememberSaveable { mutableStateOf(PokemonSortOrder.NUMBER) }
+    var selectedType by rememberSaveable { mutableStateOf<String?>(null) }
+    val availableTypes = pokemonList.flatMap { it.types }.distinct().sorted()
 
     BackHandler(enabled = detailPokemon != null) {
         detailPokemonId = null
@@ -73,7 +77,10 @@ fun PokedexHomeScreen(
         return
     }
 
-    val matches = pokemonList.filter { it.matchesQuery(query) }
+    val matches = pokemonList.filter { pokemon ->
+        val matchesType = selectedType == null || selectedType in pokemon.types
+        pokemon.matchesQuery(query) && matchesType
+    }
 
     val visiblePokemon = when (sortOrder) {
         PokemonSortOrder.NUMBER -> matches.sortedBy { it.id }
@@ -103,8 +110,25 @@ fun PokedexHomeScreen(
                 }
             )
         }
+        LazyRow {
+            item {
+                FilterChip(
+                    selected = selectedType == null,
+                    onClick = { selectedType = null },
+                    label = { Text("All types") }
+                )
+            }
+
+            items(availableTypes) { type ->
+                FilterChip(
+                    selected = selectedType == type,
+                    onClick = { selectedType = type },
+                    label = { Text(type) }
+                )
+            }
+        }
         if (visiblePokemon.isEmpty()) {
-            Text(text = "No Pokémon found for $query")
+            Text(text = "No Pokémon these filters")
         } else {
             LazyColumn(state = listState) {
                 items(visiblePokemon, key = { pokemon -> pokemon.id }) { pokemon ->
