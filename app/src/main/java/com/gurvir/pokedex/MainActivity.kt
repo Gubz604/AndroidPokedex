@@ -88,6 +88,8 @@ fun PokedexHomeScreen(
         PokemonSortOrder.NAME -> matches.sortedBy { it.name.lowercase() }
     }
 
+    val hasActiveFilters = query.isNotEmpty() || selectedType != null
+
     Column(modifier = modifier) {
         Text(text = stringResource(R.string.pokedex_title))
         OutlinedTextField(
@@ -126,6 +128,16 @@ fun PokedexHomeScreen(
                     onClick = { selectedType = type },
                     label = { Text(type) }
                 )
+            }
+        }
+        if (hasActiveFilters) {
+            TextButton(
+                onClick = {
+                    query = ""
+                    selectedType = null
+                }
+            ) {
+                Text(stringResource(R.string.clear_filters))
             }
         }
         if (visiblePokemon.isEmpty()) {
