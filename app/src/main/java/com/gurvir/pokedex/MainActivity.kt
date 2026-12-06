@@ -68,7 +68,7 @@ fun PokedexHomeScreen(
     }
 
     val visiblePokemon = pokemonList.filter { pokemon ->
-        pokemon.name.contains(query, ignoreCase = true)
+        pokemon.matchesQuery(query)
     }
 
     Column(modifier = modifier) {

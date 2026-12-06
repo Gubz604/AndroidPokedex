@@ -5,3 +5,10 @@ data class Pokemon(
     val name: String,
     val types: List<String>
 )
+
+fun Pokemon.matchesQuery(query: String): Boolean {
+    val term = query.trim()
+    val number = term.removePrefix("#").toIntOrNull()
+
+    return name.contains(term, ignoreCase = true) || id == number
+}
