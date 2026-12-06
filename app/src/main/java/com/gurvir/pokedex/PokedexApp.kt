@@ -12,9 +12,10 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import org.json.JSONException
 import java.io.IOException
+import androidx.lifecycle.viewmodel.compose.viewModel
 
 
-private sealed interface PokemonLoadState {
+sealed interface PokemonLoadState {
     data object Loading : PokemonLoadState
     data class Success(val pokemon: Pokemon) : PokemonLoadState
     data class Failure(val message: String) : PokemonLoadState
@@ -25,37 +26,20 @@ fun PokedexApp(
     loadPokemon: suspend (Int) -> Pokemon = ::fetchPokemon
     ) {
     val localPokemon = LocalPokemonRepository.getPokemon()
-    var attempt by remember { mutableStateOf(0) }
 
-    var loadState by remember {
-        mutableStateOf<PokemonLoadState>(PokemonLoadState.Loading)
-    }
-
-    LaunchedEffect(attempt) {
-        loadState = PokemonLoadState.Loading
-        try {
-            loadState = PokemonLoadState.Success(loadPokemon(25))
-        } catch (error: IOException) {
-            loadState = PokemonLoadState
-                .Failure("Couldn’t load Pikachu. You can still browse the local entries.")
-        } catch (error: JSONException) {
-            loadState = PokemonLoadState
-                .Failure("PokéAPI returned unreadable Pokémon data.")
-        }
+    val model: PokedexViewModel = viewModel {
+        PokedexViewModel(loadPokemon)
     }
 
     Column(modifier = modifier) {
-        val state = loadState
+        val state = model.loadState
 
         when (state) {
             PokemonLoadState.Loading -> Text("Loading Pikachu...")
             is PokemonLoadState.Success -> Unit
             is PokemonLoadState.Failure -> {
                 Text(state.message)
-                TextButton(onClick = {
-                    loadState = PokemonLoadState.Loading
-                    attempt++
-                }) {
+                TextButton(onClick = model::retry) {
                     Text("Retry")
                 }
             }
