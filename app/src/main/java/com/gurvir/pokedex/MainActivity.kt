@@ -28,6 +28,11 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.foundation.lazy.rememberLazyListState
 import com.gurvir.pokedex.ui.theme.PokedexTheme
 
+private enum class PokemonSortOrder {
+    NUMBER,
+    NAME
+}
+
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -55,6 +60,7 @@ fun PokedexHomeScreen(
     var expandedPokemonId by rememberSaveable { mutableStateOf<Int?>(null) }
     var detailPokemonId by rememberSaveable { mutableStateOf<Int?>(null) }
     val detailPokemon = pokemonList.firstOrNull { it.id == detailPokemonId }
+    var sortOrder by rememberSaveable { mutableStateOf(PokemonSortOrder.NUMBER) }
 
     BackHandler(enabled = detailPokemon != null) {
         detailPokemonId = null
@@ -67,8 +73,11 @@ fun PokedexHomeScreen(
         return
     }
 
-    val visiblePokemon = pokemonList.filter { pokemon ->
-        pokemon.matchesQuery(query)
+    val matches = pokemonList.filter { it.matchesQuery(query) }
+
+    val visiblePokemon = when (sortOrder) {
+        PokemonSortOrder.NUMBER -> matches.sortedBy { it.id }
+        PokemonSortOrder.NAME -> matches.sortedBy { it.name.lowercase() }
     }
 
     Column(modifier = modifier) {
@@ -79,6 +88,21 @@ fun PokedexHomeScreen(
             label = { Text("Search Pokemon") },
             singleLine = true
         )
+        TextButton(
+            onClick = {
+                sortOrder = when(sortOrder) {
+                    PokemonSortOrder.NUMBER -> PokemonSortOrder.NAME
+                    PokemonSortOrder.NAME -> PokemonSortOrder.NUMBER
+                }
+            }
+        ) {
+            Text(
+                when (sortOrder) {
+                    PokemonSortOrder.NUMBER -> "Sort: Number"
+                    PokemonSortOrder.NAME -> "Sort: Name"
+                }
+            )
+        }
         if (visiblePokemon.isEmpty()) {
             Text(text = "No Pokémon found for $query")
         } else {
