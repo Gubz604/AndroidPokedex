@@ -17,7 +17,7 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 
 sealed interface PokemonLoadState {
     data object Loading : PokemonLoadState
-    data class Success(val pokemon: Pokemon) : PokemonLoadState
+    data class Success(val pokemon: List<Pokemon>) : PokemonLoadState
     data class Failure(val message: String) : PokemonLoadState
 }
 @Composable
@@ -35,7 +35,7 @@ fun PokedexApp(
         val state = model.loadState
 
         when (state) {
-            PokemonLoadState.Loading -> Text("Loading Pikachu...")
+            PokemonLoadState.Loading -> Text("Loading Pokemon...")
             is PokemonLoadState.Success -> Unit
             is PokemonLoadState.Failure -> {
                 Text(state.message)

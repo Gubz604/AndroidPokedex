@@ -1,11 +1,14 @@
 package com.gurvir.pokedex
 
 import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.hasSetTextAction
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performTextReplacement
 import com.gurvir.pokedex.ui.theme.PokedexTheme
+import junit.framework.TestCase.assertEquals
 import org.junit.Rule
 import org.junit.Test
 import java.io.IOException
@@ -17,22 +20,52 @@ class PokedexAppTest {
 
     @Test
     fun retryLoadsPikachuAfterFailedDownload() {
-        var attempts = 0
+        var hasFailedForSquirtle = false
+        val requestedIds = mutableListOf<Int>()
 
         composeRule.setContent {
             PokedexTheme {
                 PokedexApp(loadPokemon = { id ->
-                    attempts++
-                    if (attempts == 1) {
-                        throw IOException("Simulated offline request")
+                    requestedIds.add(id)
+
+                    if (id == 7 && !hasFailedForSquirtle) {
+                        hasFailedForSquirtle = true
+                        throw IOException("Simulated failure while loading Squirtle")
                     }
-                    Pokemon(id = id, name = "Pikachu", types = listOf("Electric"))
+
+                    when (id) {
+                        4 -> Pokemon(4, "Charmander", listOf("Fire"))
+                        7 -> Pokemon(7, "Squirtle", listOf("Water"))
+                        25 -> Pokemon(25, "Pikachu", listOf("Electric"))
+                        else -> error("Unexpected Pokemon ID in test: $id")
+                    }
                 })
             }
         }
 
-        composeRule.onRoot().assertExists()
+        val search = composeRule.onNode(hasSetTextAction())
+
+        composeRule.onNodeWithText("Retry").assertIsDisplayed()
+        search.performTextReplacement("#004")
+        composeRule.onNodeWithText("#004 Charmander").assertDoesNotExist()
+
+        composeRule.runOnIdle {
+            assertEquals(listOf(4, 7), requestedIds.toList())
+        }
         composeRule.onNodeWithText("Retry").performClick()
+        composeRule.runOnIdle {
+            assertEquals(listOf(4, 7, 4, 7, 25), requestedIds.toList())
+        }
+
+
+        val charmanderRow = composeRule.onNodeWithText("#004 Charmander")
+        charmanderRow.assertExists()
+        charmanderRow.assertIsDisplayed()
+
+        search.performTextReplacement("#007")
+        composeRule.onNodeWithText("#007 Squirtle").assertIsDisplayed()
+
+        search.performTextReplacement("#025")
         composeRule.onNodeWithText("#025 Pikachu").assertIsDisplayed()
         composeRule.onNodeWithText("Retry").assertDoesNotExist()
     }

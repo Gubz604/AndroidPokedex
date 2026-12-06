@@ -16,21 +16,24 @@ class PokedexViewModel(
     var loadState by mutableStateOf<PokemonLoadState>(PokemonLoadState.Loading)
         private set
 
+    private val pokemonIds = listOf(4, 7, 25)
+
     init {
-        downloadPikachu()
+        downloadPokemon()
     }
 
     fun retry() {
         if (loadState is PokemonLoadState.Failure) {
-            downloadPikachu()
+            downloadPokemon()
         }
     }
 
-    private fun downloadPikachu() {
+    private fun downloadPokemon() {
         loadState = PokemonLoadState.Loading
         viewModelScope.launch {
             try {
-                loadState = PokemonLoadState.Success(loadPokemon(25))
+                val downloaded = pokemonIds.map { id -> loadPokemon(id) }
+                loadState = PokemonLoadState.Success(downloaded)
             } catch (error: IOException) {
                 loadState = PokemonLoadState
                     .Failure("Couldn’t load Pikachu. You can still browse the local entries.")
