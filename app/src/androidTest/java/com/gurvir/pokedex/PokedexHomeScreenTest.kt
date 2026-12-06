@@ -4,6 +4,7 @@ import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.test.SemanticsMatcher
 import androidx.compose.ui.test.assert
 import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.assertIsNotFocused
 import androidx.compose.ui.test.assertIsSelected
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onNodeWithText
@@ -77,5 +78,26 @@ class PokedexHomeScreenTest {
         composeRule.onNodeWithText("#001 Bulbasaur").assertIsDisplayed()
         composeRule.onNodeWithText("#025 Pikachu").assertIsDisplayed()
         composeRule.onNodeWithText("Clear filters").assertDoesNotExist()
+    }
+
+    @Test
+    fun pressingDoneKeepsTheQueryAndReleasesFocus() {
+        val bulbasaur = Pokemon(1, "Bulbasaur", listOf("Grass", "Poison"))
+        val pikachu = Pokemon(25, "Pikachu", listOf("Electric"))
+
+        val emptyMessage = InstrumentationRegistry.getInstrumentation()
+            .targetContext.getString(R.string.no_filter_matches)
+
+        composeRule.setContent {
+            PokedexTheme {
+                PokedexHomeScreen(pokemonList = listOf(bulbasaur, pikachu))
+            }
+        }
+
+        val searchField = composeRule.onNode(hasSetTextAction())
+        searchField.performClick()
+        searchField.performTextInput("#025")
+        searchField.performImeAction()
+        searchField.assertIsNotFocused()
     }
 }

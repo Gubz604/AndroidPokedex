@@ -27,9 +27,13 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.unit.dp
 import androidx.compose.foundation.lazy.rememberLazyListState
+import androidx.compose.foundation.text.KeyboardActions
+import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material3.FilterChip
+import androidx.compose.ui.platform.LocalFocusManager
 import com.gurvir.pokedex.ui.theme.PokedexTheme
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.input.ImeAction
 
 private enum class PokemonSortOrder {
     NUMBER,
@@ -66,6 +70,7 @@ fun PokedexHomeScreen(
     var sortOrder by rememberSaveable { mutableStateOf(PokemonSortOrder.NUMBER) }
     var selectedType by rememberSaveable { mutableStateOf<String?>(null) }
     val availableTypes = pokemonList.flatMap { it.types }.distinct().sorted()
+    val focusManager = LocalFocusManager.current
 
     BackHandler(enabled = detailPokemon != null) {
         detailPokemonId = null
@@ -96,7 +101,11 @@ fun PokedexHomeScreen(
             value = query,
             onValueChange = { newText -> query = newText },
             label = { Text(stringResource(R.string.search_pokemon_label)) },
-            singleLine = true
+            singleLine = true,
+            keyboardOptions = KeyboardOptions(imeAction = ImeAction.Done),
+            keyboardActions = KeyboardActions(
+                onDone = { focusManager.clearFocus() }
+            )
         )
         TextButton(
             onClick = {
