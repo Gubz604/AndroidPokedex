@@ -141,7 +141,7 @@ fun PokedexHomeScreen(
             }
         }
         if (visiblePokemon.isEmpty()) {
-            Text(text = "No Pokémon these filters")
+            Text(text = stringResource(R.string.no_filter_matches))
         } else {
             LazyColumn(state = listState) {
                 items(visiblePokemon, key = { pokemon -> pokemon.id }) { pokemon ->
