@@ -8,4 +8,6 @@
     <string name="no_filter_matches">No Pokémon match these filters.</string>
     <string name="clear_filters">Clear filters</string>
     <string name="pokemon_loading_progress">Loading Pokémon (%1$d/%2$d)</string>
+    <string name="previous">Previous</string>
+    <string name="next">Next</string>
 </resources>

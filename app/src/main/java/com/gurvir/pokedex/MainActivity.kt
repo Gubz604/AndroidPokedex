@@ -61,7 +61,7 @@ class MainActivity : ComponentActivity() {
 @Composable
 fun PokedexHomeScreen(
     pokemonList: List<Pokemon>,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
 ) {
     var query by rememberSaveable { mutableStateOf("") }
     var expandedPokemonId by rememberSaveable { mutableStateOf<Int?>(null) }
@@ -78,11 +78,6 @@ fun PokedexHomeScreen(
 
     val listState = rememberLazyListState()
 
-    if (detailPokemon != null) {
-        PokemonDetailScreen(pokemon = detailPokemon, modifier = modifier)
-        return
-    }
-
     val matches = pokemonList.filter { pokemon ->
         val matchesType = selectedType == null || selectedType in pokemon.types
         pokemon.matchesQuery(query) && matchesType
@@ -91,6 +86,24 @@ fun PokedexHomeScreen(
     val visiblePokemon = when (sortOrder) {
         PokemonSortOrder.NUMBER -> matches.sortedBy { it.id }
         PokemonSortOrder.NAME -> matches.sortedBy { it.name.lowercase() }
+    }
+
+    if (detailPokemon != null) {
+        val index = visiblePokemon.indexOfFirst { it.id == detailPokemonId }
+        val previous = visiblePokemon.getOrNull(index - 1)
+        val next = if (index >= 0) visiblePokemon.getOrNull(index + 1) else null
+
+        PokemonDetailScreen(
+            pokemon = detailPokemon,
+            modifier = modifier,
+            onPrevious = previous?.let { neighbor ->
+                { detailPokemonId = neighbor.id }
+            },
+            onNext = next?.let { neighbor ->
+                { detailPokemonId = neighbor.id }
+            }
+        )
+        return
     }
 
     val hasActiveFilters = query.isNotEmpty() || selectedType != null

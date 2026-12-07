@@ -2,11 +2,14 @@ package com.gurvir.pokedex
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.gurvir.pokedex.ui.theme.PokedexTheme
@@ -15,7 +18,9 @@ import com.gurvir.pokedex.ui.theme.PokedexTheme
 @Composable
 fun PokemonDetailScreen(
     pokemon: Pokemon,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
+    onPrevious: (() -> Unit)? = null,
+    onNext: (() -> Unit)? = null
 ) {
     val number = pokemon.id.toString().padStart(3, '0')
 
@@ -35,6 +40,21 @@ fun PokemonDetailScreen(
             text = "Type: ${pokemon.types.joinToString(" / ")}",
             style = MaterialTheme.typography.headlineSmall
         )
+        Row {
+            TextButton(
+                enabled = onPrevious!= null,
+                onClick = { onPrevious?.invoke() }
+            ) {
+                Text(stringResource(R.string.previous))
+            }
+
+            TextButton(
+                enabled = onNext != null,
+                onClick = { onNext?.invoke() }
+            ) {
+                Text(stringResource(R.string.next))
+            }
+        }
     }
 }
 
