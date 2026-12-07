@@ -6,6 +6,11 @@ import java.net.URL
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 
+suspend fun fetchSupportedSpecies(): List<PokemonSpeciesSummary> {
+    return (1..5).flatMap { generationId ->
+        fetchGenerationSpecies(generationId)
+    }
+}
 
 private suspend fun fetchJson(url: URL): String = withContext(Dispatchers.IO) {
     val connection = url.openConnection() as HttpURLConnection
