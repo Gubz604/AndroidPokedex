@@ -14,4 +14,5 @@
     <string name="share_pokemon">Share</string>
     <string name="pokemon_share_text">%1$s %2$s — %3$s</string>
     <string name="pokemon_generation">Generation %1$s</string>
+    <string name="filter_all_generations">All generations</string>
 </resources>

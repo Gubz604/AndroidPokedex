@@ -45,6 +45,7 @@ fun PokedexHomeScreen(
     val detailPokemon = pokemonList.firstOrNull { it.id == detailPokemonId }
     var sortOrder by rememberSaveable { mutableStateOf(PokemonSortOrder.NUMBER) }
     var selectedType by rememberSaveable { mutableStateOf<String?>(null) }
+    var selectedGeneration by rememberSaveable { mutableStateOf<PokemonGeneration?>(null) }
     val availableTypes = pokemonList.flatMap { it.types }.distinct().sorted()
     val focusManager = LocalFocusManager.current
 
@@ -56,7 +57,9 @@ fun PokedexHomeScreen(
 
     val matches = pokemonList.filter { pokemon ->
         val matchesType = selectedType == null || selectedType in pokemon.types
-        pokemon.matchesQuery(query) && matchesType
+        val matchesGeneration =
+            selectedGeneration == null || pokemon.generation == selectedGeneration
+        pokemon.matchesQuery(query) && matchesType && matchesGeneration
     }
 
     val visiblePokemon = when (sortOrder) {
@@ -116,6 +119,23 @@ fun PokedexHomeScreen(
         LazyRow {
             item {
                 FilterChip(
+                    selected = selectedGeneration == null,
+                    onClick = { selectedGeneration = null },
+                    label = { Text(stringResource(R.string.filter_all_generations)) }
+                )
+            }
+
+            items(PokemonGeneration.entries) { generation ->
+                FilterChip(
+                    selected = selectedGeneration == generation,
+                    onClick = { selectedGeneration = generation },
+                    label = { Text(generation.name) }
+                )
+            }
+        }
+        LazyRow {
+            item {
+                FilterChip(
                     selected = selectedType == null,
                     onClick = { selectedType = null },
                     label = { Text(stringResource(R.string.filter_all_types)) }
@@ -135,6 +155,7 @@ fun PokedexHomeScreen(
                 onClick = {
                     query = ""
                     selectedType = null
+                    selectedGeneration = null
                 }
             ) {
                 Text(stringResource(R.string.clear_filters))
