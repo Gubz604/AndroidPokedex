@@ -17,6 +17,7 @@ class PokedexViewModel(
         private set
 
     private val pokemonIds = listOf(4, 7, 25)
+    private val downloadedById = mutableMapOf<Int, Pokemon>()
 
     init {
         downloadPokemon()
@@ -32,11 +33,20 @@ class PokedexViewModel(
         loadState = PokemonLoadState.Loading
         viewModelScope.launch {
             try {
-                val downloaded = pokemonIds.map { id -> loadPokemon(id) }
+                val downloaded = pokemonIds.map { id ->
+                    val saved = downloadedById[id]
+                    if (saved != null) {
+                        saved
+                    } else {
+                        val pokemon = loadPokemon(id)
+                        downloadedById[id] = pokemon
+                        pokemon
+                    }
+                }
                 loadState = PokemonLoadState.Success(downloaded)
             } catch (error: IOException) {
                 loadState = PokemonLoadState
-                    .Failure("Couldn’t load Pikachu. You can still browse the local entries.")
+                    .Failure("Couldn’t load all Pokemon. You can still browse the local entries.")
             } catch (error: JSONException) {
                 loadState = PokemonLoadState
                     .Failure("PokéAPI returned unreadable Pokémon data.")

@@ -54,7 +54,7 @@ class PokedexAppTest {
         }
         composeRule.onNodeWithText("Retry").performClick()
         composeRule.runOnIdle {
-            assertEquals(listOf(4, 7, 4, 7, 25), requestedIds.toList())
+            assertEquals(listOf(4, 7, 7, 25), requestedIds.toList())
         }
 
 
