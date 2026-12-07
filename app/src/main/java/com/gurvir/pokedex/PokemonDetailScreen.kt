@@ -56,6 +56,14 @@ fun PokemonDetailScreen(
             text = "Type: ${pokemon.types.joinToString(" / ")}",
             style = MaterialTheme.typography.headlineSmall
         )
+        pokemon.generation?.let { generation ->
+            Text(
+                stringResource(
+                    R.string.pokemon_generation,
+                    generation.numeral
+                )
+            )
+        }
         if (position != null) {
             Text(
                 text = stringResource(
