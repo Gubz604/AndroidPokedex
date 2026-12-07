@@ -47,4 +47,13 @@ class PokemonJsonParserTest {
         assertNull(details.genus)
         assertEquals(listOf("monster", "plant"), details.eggGroups)
     }
+
+    @Test
+    fun parsesHatchCounterFromSpeciesDetails() {
+        val json = """{"genera": [], "egg_groups": [], "hatch_counter": 20}"""
+
+        val details = parsePokemonSpeciesDetails(json)
+
+        assertEquals(20, details.hatchCounter)
+    }
 }

@@ -99,6 +99,11 @@ fun parsePokemonSpeciesDetails(json: String): PokemonSpeciesDetails {
 
     return PokemonSpeciesDetails(
         genus = findEnglishGenus(root.getJSONArray("genera")),
-        eggGroups = eggGrous
+        eggGroups = eggGrous,
+        hatchCounter = if (root.isNull("hatch_counter")) {
+            null
+        } else {
+            root.getInt("hatch_counter")
+        }
     )
 }

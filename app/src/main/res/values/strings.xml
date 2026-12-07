@@ -22,4 +22,5 @@
     <string name="measurements_loading">Loading measurements…</string>
     <string name="measurements_unavailable">Measurements unavailable</string>
     <string name="pokemon_egg_groups">Egg groups: %1$s</string>
+    <string name="pokemon_hatch_counter">Initial egg hatch counter: %1$d</string>
 </resources>

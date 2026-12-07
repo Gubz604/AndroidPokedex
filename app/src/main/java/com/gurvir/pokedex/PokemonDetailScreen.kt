@@ -106,6 +106,9 @@ fun PokemonDetailScreen(
             }
             Text(text = stringResource(R.string.pokemon_egg_groups, groupNames))
         }
+        speciesDetails?.hatchCounter?.let { counter ->
+            Text(text = stringResource(R.string.pokemon_hatch_counter, counter))
+        }
         Text(
             text = "Type: ${pokemon.types.joinToString(" / ")}",
             style = MaterialTheme.typography.headlineSmall
