@@ -156,7 +156,7 @@ fun PokemonDetailScreen(
                 .height(200.dp),
             contentScale = ContentScale.Fit
         )
-        speciesDetails?.blackFlavorText?.let { flavorText ->
+        speciesDetails?.englishFlavorTextByVersion?.get("black")?.let { flavorText ->
             Text(
                 text = stringResource(R.string.pokedex_entry_black),
                 style = MaterialTheme.typography.titleMedium

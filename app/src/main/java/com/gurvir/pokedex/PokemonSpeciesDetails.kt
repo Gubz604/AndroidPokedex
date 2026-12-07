@@ -4,5 +4,5 @@ data class PokemonSpeciesDetails(
     val genus: String?,
     val eggGroups: List<String>,
     val hatchCounter: Int? = null,
-    val blackFlavorText: String? = null,
+    val englishFlavorTextByVersion: Map<String, String> = emptyMap(),
 )

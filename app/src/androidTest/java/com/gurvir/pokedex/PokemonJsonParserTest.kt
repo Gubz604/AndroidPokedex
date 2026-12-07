@@ -58,21 +58,27 @@ class PokemonJsonParserTest {
     }
 
     @Test
-    fun selectsEnglishBlackFlavorTextAndCleansLineBreaks() {
+    fun collectsEnglishFlavorTextByVersionAndCleansLineBreaks() {
         val json = """
         {
           "genera": [],
           "egg_groups": [],
           "flavor_text_entries": [
-            {"language":{"name":"en"}, "version":{"name":"emerald"}, "flavor_text":"Wrong game."},
-            {"language":{"name":"fr"}, "version":{"name":"black"}, "flavor_text":"Wrong language."},
-            {"language":{"name":"en"}, "version":{"name":"black"}, "flavor_text":"First\nline.\fSecond line."}
+            {"language":{"name":"en"}, "version":{"name":"emerald"}, "flavor_text":"Emerald entry."},
+            {"language":{"name":"en"}, "version":{"name":"black"}, "flavor_text":"First\nline.\fSecond line."},
+            {"language":{"name":"fr"}, "version":{"name":"black"}, "flavor_text":"Wrong language."}
           ]
         }
     """.trimIndent()
 
         val details = parsePokemonSpeciesDetails(json)
 
-        assertEquals("First line. Second line.", details.blackFlavorText)
+        assertEquals(
+            mapOf(
+                "emerald" to "Emerald entry.",
+                "black" to "First line. Second line."
+            ),
+            details.englishFlavorTextByVersion
+        )
     }
 }

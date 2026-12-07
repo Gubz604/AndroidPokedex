@@ -105,23 +105,27 @@ fun parsePokemonSpeciesDetails(json: String): PokemonSpeciesDetails {
         } else {
             root.getInt("hatch_counter")
         },
-        blackFlavorText = root.optJSONArray("flavor_text_entries")?.let { entries ->
-            findEnglishFlavorText(entries, version = "black")
-        }
+        englishFlavorTextByVersion = root.optJSONArray("flavor_text_entries")
+            ?.let { entries -> parseEnglishFlavorTextByVersion(entries) }
+            .orEmpty()
     )
 }
 
-private fun findEnglishFlavorText(entries: JSONArray, version: String): String? {
+private fun parseEnglishFlavorTextByVersion(entries: JSONArray): Map<String, String> {
+    val textByVersion = mutableMapOf<String, String>()
+
     for (index in 0 until entries.length()) {
         val entry = entries.getJSONObject(index)
         val language = entry.getJSONObject("language").getString("name")
-        val game = entry.getJSONObject("version").getString("name")
+        if (language != "en") continue
 
-        if (language == "en" && game == version) {
-            return entry.getString("flavor_text")
-                .replace(Regex("\\s+"), " ")
-                .trim()
-        }
+        val version = entry.getJSONObject("version").getString("name")
+        val text = entry.getString("flavor_text")
+            .replace(Regex("\\s+"), " ")
+            .trim()
+
+        textByVersion[version] = text
     }
-    return null
+
+    return textByVersion
 }
