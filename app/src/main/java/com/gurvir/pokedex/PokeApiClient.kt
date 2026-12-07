@@ -8,7 +8,9 @@ import kotlinx.coroutines.withContext
 
 
 suspend fun fetchPokemon(id: Int): Pokemon = withContext(Dispatchers.IO) {
-    require(id > 0) { "Pokemon ID must be positive" }
+    require(id in supportedPokedexIds) {
+        "Pokedex ID $id is outside the supported range of 1-649 (Generations I-V)"
+    }
 
     val url = URL("https://pokeapi.co/api/v2/pokemon/$id")
     val connection = url.openConnection() as HttpURLConnection

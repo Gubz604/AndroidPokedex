@@ -16,10 +16,6 @@ class MainActivity : ComponentActivity() {
         setContent {
             PokedexTheme {
                 Scaffold(modifier = Modifier.fillMaxSize()) { innerPadding ->
-//                    PokedexHomeScreen(
-//                        pokemonList = LocalPokemonRepository.getPokemon(),
-//                        modifier = Modifier.padding(innerPadding)
-//                    )
                     PokedexApp(modifier = Modifier.padding(innerPadding))
                 }
             }
