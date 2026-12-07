@@ -13,8 +13,12 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.autofill.ContentType
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
@@ -23,6 +27,8 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import coil3.compose.AsyncImage
 import com.gurvir.pokedex.ui.theme.PokedexTheme
+import okio.IOException
+import org.json.JSONException
 
 
 private const val ARTWORK_BASE_URL =
@@ -35,6 +41,7 @@ fun PokemonDetailScreen(
     onNext: (() -> Unit)? = null,
     position: Int? = null,
     total: Int = 0,
+    loadMeasurements: suspend (Int) -> PokemonMeasurements = ::fetchPokemonMeasurements
 ) {
     val context = LocalContext.current
     val shareText = stringResource(
@@ -43,6 +50,23 @@ fun PokemonDetailScreen(
         pokemon.name,
         pokemon.types.joinToString(" / ")
     )
+
+    var measurements by remember(pokemon.id) {
+        mutableStateOf<PokemonMeasurements?>(null)
+    }
+    var measurementLoadFailed by remember(pokemon.id) {
+        mutableStateOf(false)
+    }
+
+    LaunchedEffect(pokemon.id) {
+        try {
+            measurements = loadMeasurements(pokemon.id)
+        } catch (error: IOException) {
+            measurementLoadFailed = true
+        } catch (error: JSONException) {
+            measurementLoadFailed = true
+        }
+    }
 
     Column(
         modifier = modifier
@@ -63,6 +87,23 @@ fun PokemonDetailScreen(
             text = "Type: ${pokemon.types.joinToString(" / ")}",
             style = MaterialTheme.typography.headlineSmall
         )
+        val current = measurements
+        when {
+            current != null -> {
+                Text(text = stringResource(
+                    R.string.pokemon_height,
+                    current.heightMetres)
+                )
+                Text(text = stringResource(
+                    R.string.pokemon_weight,
+                    current.weightKilograms)
+                )
+            }
+            measurementLoadFailed -> Text(
+                text = stringResource(R.string.measurements_unavailable)
+            )
+            else -> Text(text = stringResource(R.string.measurements_loading))
+        }
         pokemon.generation?.let { generation ->
             Text(
                 stringResource(
@@ -123,7 +164,10 @@ fun PokemonDetailScreen(
 fun PokemonDetailScreenPreview() {
     PokedexTheme {
         PokemonDetailScreen(
-            pokemon = Pokemon(1, "Bulbasaur", listOf("Grass", "Poison"))
+            pokemon = Pokemon(2, "Ivysaur", listOf("Grass", "Poison")),
+            loadMeasurements = {
+                PokemonMeasurements(10, 30)
+            }
         )
     }
 }

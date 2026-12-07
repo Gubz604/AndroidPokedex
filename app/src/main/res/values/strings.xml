@@ -17,4 +17,8 @@
     <string name="filter_all_generations">All generations</string>
     <string name="pokemon_result_count">%1$d of %2$d Pokémon</string>
     <string name="pokemon_artwork">Official artwork of %1$s</string>
+    <string name="pokemon_height">Height: %1$.1f m</string>
+    <string name="pokemon_weight">Weight: %1$.1f kg</string>
+    <string name="measurements_loading">Loading measurements…</string>
+    <string name="measurements_unavailable">Measurements unavailable</string>
 </resources>
