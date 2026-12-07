@@ -74,3 +74,9 @@ suspend fun fetchPokemonMeasurements(id: Int): PokemonMeasurements {
     val url = URL("https://pokeapi.co/api/v2/pokemon/$id/")
     return parsePokemonMeasurements(fetchJson(url))
 }
+
+suspend fun fetchPokemonSpeciesDetails(id: Int): PokemonSpeciesDetails {
+    require(id in supportedPokedexIds)
+    val url = URL("https://pokeapi.co/api/v2/pokemon-species/$id/")
+    return parsePokemonSpeciesDetails(fetchJson(url))
+}

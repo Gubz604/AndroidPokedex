@@ -41,7 +41,8 @@ fun PokemonDetailScreen(
     onNext: (() -> Unit)? = null,
     position: Int? = null,
     total: Int = 0,
-    loadMeasurements: suspend (Int) -> PokemonMeasurements = ::fetchPokemonMeasurements
+    loadMeasurements: suspend (Int) -> PokemonMeasurements = ::fetchPokemonMeasurements,
+    loadSpeciesDetails: suspend (Int) -> PokemonSpeciesDetails = ::fetchPokemonSpeciesDetails,
 ) {
     val context = LocalContext.current
     val shareText = stringResource(
@@ -50,6 +51,17 @@ fun PokemonDetailScreen(
         pokemon.name,
         pokemon.types.joinToString(" / ")
     )
+
+    var speciesDetails by remember(pokemon.id) { mutableStateOf<PokemonSpeciesDetails?>(null) }
+    LaunchedEffect(pokemon.id) {
+        speciesDetails = try {
+            loadSpeciesDetails(pokemon.id)
+        } catch (error: IOException) {
+            null
+        } catch (error: JSONException) {
+            null
+        }
+    }
 
     var measurements by remember(pokemon.id) {
         mutableStateOf<PokemonMeasurements?>(null)
@@ -83,6 +95,17 @@ fun PokemonDetailScreen(
             text = pokemon.name,
             style = MaterialTheme.typography.headlineMedium
         )
+        speciesDetails?.genus.let { category ->
+            if (category != null) {
+                Text(text = category, style = MaterialTheme.typography.bodySmall)
+            }
+        }
+        speciesDetails?.eggGroups?.takeIf { it.isNotEmpty() }?.let {groups ->
+            val groupNames = groups.joinToString(" / ") { name ->
+                name.replace('-', ' ').replaceFirstChar { it.uppercase() }
+            }
+            Text(text = stringResource(R.string.pokemon_egg_groups, groupNames))
+        }
         Text(
             text = "Type: ${pokemon.types.joinToString(" / ")}",
             style = MaterialTheme.typography.headlineSmall

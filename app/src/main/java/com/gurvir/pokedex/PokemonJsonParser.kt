@@ -1,5 +1,6 @@
 package com.gurvir.pokedex
 
+import org.json.JSONArray
 import org.json.JSONObject
 
 fun parsePokemon(json: String): Pokemon {
@@ -72,5 +73,32 @@ fun parsePokemonMeasurements(json: String): PokemonMeasurements {
     return PokemonMeasurements(
         heightDecimetres = heightDecimetres,
         weightHectograms = weightHectograms
+    )
+}
+
+fun parseEnglishGenus(json: String): String? =
+    findEnglishGenus(JSONObject(json).getJSONArray("genera"))
+
+private fun findEnglishGenus(entries: JSONArray): String? {
+    for (index in 0 until entries.length()) {
+        val entry = entries.getJSONObject(index)
+        if (entry.getJSONObject("language").getString("name") == "en") {
+            return entry.getString("genus")
+        }
+    }
+    return null
+}
+
+fun parsePokemonSpeciesDetails(json: String): PokemonSpeciesDetails {
+    val root = JSONObject(json)
+    val groups = root.getJSONArray("egg_groups")
+
+    val eggGrous = (0 until groups.length()).map { index ->
+        groups.getJSONObject(index).getString("name")
+    }
+
+    return PokemonSpeciesDetails(
+        genus = findEnglishGenus(root.getJSONArray("genera")),
+        eggGroups = eggGrous
     )
 }

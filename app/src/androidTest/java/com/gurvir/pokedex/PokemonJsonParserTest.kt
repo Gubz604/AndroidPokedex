@@ -2,6 +2,7 @@ package com.gurvir.pokedex
 
 import org.junit.Test
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNull
 
 
 class PokemonJsonParserTest {
@@ -30,5 +31,20 @@ class PokemonJsonParserTest {
 
         assertEquals(0.7, measurements.heightMetres, 0.0001)
         assertEquals(6.9, measurements.weightKilograms, 0.0001)
+    }
+
+    @Test
+    fun parsesBothEggGroupsWhenGenusIsMissing() {
+        val json = """
+        {
+          "genera": [],
+          "egg_groups": [{"name": "monster"}, {"name": "plant"}]
+        }
+    """.trimIndent()
+
+        val details = parsePokemonSpeciesDetails(json)
+
+        assertNull(details.genus)
+        assertEquals(listOf("monster", "plant"), details.eggGroups)
     }
 }

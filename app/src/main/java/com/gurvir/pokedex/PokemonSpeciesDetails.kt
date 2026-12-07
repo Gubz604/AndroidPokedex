@@ -1,0 +1,6 @@
+package com.gurvir.pokedex
+
+data class PokemonSpeciesDetails(
+    val genus: String?,
+    val eggGroups: List<String>
+)
