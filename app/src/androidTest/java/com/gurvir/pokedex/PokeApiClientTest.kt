@@ -12,4 +12,14 @@ class PokeApiClientTest {
 
         assertEquals(Pokemon(25, "Pikachu", listOf("Electric")), pokemon)
     }
+
+    @Test
+    fun fetchesAllGenerationFiveSpecies() = runBlocking {
+        val species = fetchGenerationSpecies(5)
+        val expectedIds = PokemonGeneration.V.ids.toList()
+
+        assertEquals(expectedIds, species.map { it.id })
+        assertEquals("Victini", species.first().name)
+        assertEquals("Genesect", species.last().name)
+    }
 }

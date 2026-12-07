@@ -7,12 +7,7 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 
 
-suspend fun fetchPokemon(id: Int): Pokemon = withContext(Dispatchers.IO) {
-    require(id in supportedPokedexIds) {
-        "Pokedex ID $id is outside the supported range of 1-649 (Generations I-V)"
-    }
-
-    val url = URL("https://pokeapi.co/api/v2/pokemon/$id")
+private suspend fun fetchJson(url: URL): String = withContext(Dispatchers.IO) {
     val connection = url.openConnection() as HttpURLConnection
 
     try {
@@ -21,15 +16,30 @@ suspend fun fetchPokemon(id: Int): Pokemon = withContext(Dispatchers.IO) {
 
         val status = connection.responseCode
         if (status != HttpURLConnection.HTTP_OK) {
-            throw IOException("PokeAPI returned HTTP $status for Pokemon $id")
+            throw IOException("PokéAPI returned HTTP $status for $url")
         }
 
-        val json = connection.getInputStream().bufferedReader(Charsets.UTF_8).use { reader ->
+        connection.inputStream.bufferedReader(Charsets.UTF_8).use { reader ->
             reader.readText()
         }
-
-        parsePokemon(json)
     } finally {
         connection.disconnect()
     }
+}
+
+suspend fun fetchGenerationSpecies(generationId: Int): List<PokemonSpeciesSummary> {
+    require(generationId in 1..5) { "Generation must be between 1 and 5" }
+
+    val url = URL("https://pokeapi.co/api/v2/generation/$generationId/")
+    return parseGenerationSpecies(fetchJson(url))
+}
+
+suspend fun fetchPokemon(id: Int): Pokemon {
+    require(id in supportedPokedexIds) {
+        "Pokédex ID $id is outside the supported range of 1–649 (Generations I–V)"
+    }
+
+    val url = URL("https://pokeapi.co.api/v2/pokemon/$id/")
+    val json = fetchJson(url)
+    return parsePokemon(json)
 }

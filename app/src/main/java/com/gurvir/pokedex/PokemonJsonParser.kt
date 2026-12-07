@@ -20,3 +20,23 @@ fun parsePokemon(json: String): Pokemon {
 
     return Pokemon(id = id, name = name, types = types)
 }
+
+fun parseGenerationSpecies(json: String): List<PokemonSpeciesSummary> {
+    val root = JSONObject(json)
+    val speciesEntries = root.getJSONArray("pokemon_species")
+
+    val species = mutableListOf<PokemonSpeciesSummary>()
+
+    for (index in 0 until speciesEntries.length()) {
+        val entry = speciesEntries.getJSONObject(index)
+        val id = entry.getString("url")
+            .trimEnd('/')
+            .substringAfterLast('/')
+            .toInt()
+        val name = entry.getString("name").replaceFirstChar { it.uppercase() }
+
+        species.add(PokemonSpeciesSummary(id = id, name = name))
+    }
+
+    return species.sortedBy { it.id }
+}
