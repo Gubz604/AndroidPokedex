@@ -1,5 +1,6 @@
 package com.gurvir.pokedex
 
+import android.content.Intent
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -9,6 +10,7 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
@@ -25,6 +27,13 @@ fun PokemonDetailScreen(
     total: Int = 0,
 ) {
     val number = pokemon.id.toString().padStart(3, '0')
+    val context = LocalContext.current
+    val shareText = stringResource(
+        R.string.pokemon_share_text,
+        number,
+        pokemon.name,
+        pokemon.types.joinToString(" / ")
+    )
 
     Column(
         modifier = modifier.padding(16.dp),
@@ -66,6 +75,17 @@ fun PokemonDetailScreen(
             ) {
                 Text(stringResource(R.string.next))
             }
+        }
+        TextButton(
+            onClick = {
+                val sendIntent = Intent(Intent.ACTION_SEND).apply {
+                    type = "text/plain"
+                    putExtra(Intent.EXTRA_TEXT, shareText)
+                }
+                context.startActivity(Intent.createChooser(sendIntent, null))
+            }
+        ) {
+            Text(stringResource(R.string.share_pokemon))
         }
     }
 }
