@@ -4,6 +4,7 @@ import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.test.SemanticsMatcher
 import androidx.compose.ui.test.assert
 import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.assertIsNotEnabled
 import androidx.compose.ui.test.assertIsNotFocused
 import androidx.compose.ui.test.assertIsSelected
 import androidx.compose.ui.test.junit4.createComposeRule
@@ -99,5 +100,46 @@ class PokedexHomeScreenTest {
         searchField.performTextInput("#025")
         searchField.performImeAction()
         searchField.assertIsNotFocused()
+    }
+
+    @Test
+    fun detailNavigationFollowsFilteredNameOrder() {
+        val pokemon = listOf(
+            Pokemon(4, "Charmander", listOf("Fire")),
+            Pokemon(5, "Charmeleon", listOf("Fire")),
+            Pokemon(6, "Charizard", listOf("Fire", "Flying")),
+            Pokemon(737, "Charjabug", listOf("Bug", "Electric"))
+        )
+
+        composeRule.setContent {
+            PokedexTheme {
+                PokedexHomeScreen(pokemon)
+            }
+        }
+
+        val search = composeRule.onNode(hasSetTextAction())
+        search.performTextInput("char")
+        search.performImeAction()
+
+        composeRule.onNodeWithText("Fire").performClick()
+        composeRule.onNodeWithText("Sort: Number").performClick()
+        composeRule.onNodeWithText("#006 Charizard").performClick()
+        composeRule.onNodeWithText("View Details").performClick()
+
+        composeRule.onNodeWithText("Charizard").assertIsDisplayed()
+        composeRule.onNodeWithText("Previous").assertIsNotEnabled()
+
+        val next = composeRule.onNodeWithText("Next")
+        val previous = composeRule.onNodeWithText("Previous")
+
+        next.performClick()
+        composeRule.onNodeWithText("Charmander").assertIsDisplayed()
+
+        next.performClick()
+        composeRule.onNodeWithText("Charmeleon").assertIsDisplayed()
+        next.assertIsNotEnabled()
+
+        previous.performClick()
+        composeRule.onNodeWithText("Charmander").assertIsDisplayed()
     }
 }
