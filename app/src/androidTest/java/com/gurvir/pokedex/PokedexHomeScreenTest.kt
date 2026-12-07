@@ -61,6 +61,7 @@ class PokedexHomeScreenTest {
         val searchField = composeRule.onNode(hasSetTextAction())
         searchField.performTextInput("#025")
         composeRule.onNodeWithText("#025 Pikachu").assertIsDisplayed()
+        composeRule.onNodeWithText("1 of 2 Pokémon").assertIsDisplayed()
 
         val poisonChip = composeRule.onNodeWithText("Poison")
         poisonChip.performClick()

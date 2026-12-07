@@ -12,6 +12,7 @@ import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material3.FilterChip
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -87,7 +88,7 @@ fun PokedexHomeScreen(
         return
     }
 
-    val hasActiveFilters = query.isNotEmpty() || selectedType != null
+    val hasActiveFilters = query.isNotEmpty() || selectedType != null || selectedGeneration != null
 
     Column(modifier = modifier) {
         Text(text = stringResource(R.string.pokedex_title))
@@ -161,6 +162,14 @@ fun PokedexHomeScreen(
                 Text(stringResource(R.string.clear_filters))
             }
         }
+        Text(
+            text = stringResource(
+                R.string.pokemon_result_count,
+                visiblePokemon.size,
+                pokemonList.size
+            ),
+            style = MaterialTheme.typography.bodySmall
+        )
         if (visiblePokemon.isEmpty()) {
             Text(text = stringResource(R.string.no_filter_matches))
         } else {
