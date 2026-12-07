@@ -127,6 +127,7 @@ class PokedexHomeScreenTest {
         composeRule.onNodeWithText("View Details").performClick()
 
         composeRule.onNodeWithText("Charizard").assertIsDisplayed()
+        composeRule.onNodeWithText("1 of 3").assertIsDisplayed()
         composeRule.onNodeWithText("Previous").assertIsNotEnabled()
 
         val next = composeRule.onNodeWithText("Next")

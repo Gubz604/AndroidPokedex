@@ -20,7 +20,9 @@ fun PokemonDetailScreen(
     pokemon: Pokemon,
     modifier: Modifier = Modifier,
     onPrevious: (() -> Unit)? = null,
-    onNext: (() -> Unit)? = null
+    onNext: (() -> Unit)? = null,
+    position: Int? = null,
+    total: Int = 0,
 ) {
     val number = pokemon.id.toString().padStart(3, '0')
 
@@ -40,6 +42,16 @@ fun PokemonDetailScreen(
             text = "Type: ${pokemon.types.joinToString(" / ")}",
             style = MaterialTheme.typography.headlineSmall
         )
+        if (position != null) {
+            Text(
+                text = stringResource(
+                    R.string.pokemon_browse_position,
+                    position,
+                    total
+                ),
+                style = MaterialTheme.typography.headlineSmall
+            )
+        }
         Row {
             TextButton(
                 enabled = onPrevious!= null,

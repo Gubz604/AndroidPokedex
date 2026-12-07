@@ -101,7 +101,9 @@ fun PokedexHomeScreen(
             },
             onNext = next?.let { neighbor ->
                 { detailPokemonId = neighbor.id }
-            }
+            },
+            position = if (index >= 0) index + 1 else null,
+            total = visiblePokemon.size,
         )
         return
     }
