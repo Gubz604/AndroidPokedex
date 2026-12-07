@@ -13,11 +13,13 @@ class PokedexViewModel(
     private val loadPokemon: suspend (Int) -> Pokemon
 ) : ViewModel() {
 
-    var loadState by mutableStateOf<PokemonLoadState>(PokemonLoadState.Loading)
-        private set
-
     private val pokemonIds = listOf(4, 7, 25)
     private val downloadedById = mutableMapOf<Int, Pokemon>()
+    var loadState by mutableStateOf<PokemonLoadState>(
+        PokemonLoadState.Loading(completed = 0, total = pokemonIds.size)
+    )
+        private set
+
 
     init {
         downloadPokemon()
@@ -30,7 +32,10 @@ class PokedexViewModel(
     }
 
     private fun downloadPokemon() {
-        loadState = PokemonLoadState.Loading
+        loadState = PokemonLoadState.Loading(
+            completed = downloadedById.size,
+            total = pokemonIds.size
+        )
         viewModelScope.launch {
             try {
                 val downloaded = pokemonIds.map { id ->
@@ -40,6 +45,10 @@ class PokedexViewModel(
                     } else {
                         val pokemon = loadPokemon(id)
                         downloadedById[id] = pokemon
+                        loadState = PokemonLoadState.Loading(
+                            completed = downloadedById.size,
+                            total = pokemonIds.size
+                        )
                         pokemon
                     }
                 }

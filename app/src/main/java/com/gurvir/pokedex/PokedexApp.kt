@@ -10,13 +10,14 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
 import org.json.JSONException
 import java.io.IOException
 import androidx.lifecycle.viewmodel.compose.viewModel
 
 
 sealed interface PokemonLoadState {
-    data object Loading : PokemonLoadState
+    data class Loading(val completed: Int, val total: Int) : PokemonLoadState
     data class Success(val pokemon: List<Pokemon>) : PokemonLoadState
     data class Failure(val message: String) : PokemonLoadState
 }
@@ -35,7 +36,13 @@ fun PokedexApp(
         val state = model.loadState
 
         when (state) {
-            PokemonLoadState.Loading -> Text("Loading Pokemon...")
+            is PokemonLoadState.Loading -> Text(
+                stringResource(
+                    R.string.pokemon_loading_progress,
+                    state.completed,
+                    state.total
+                )
+            )
             is PokemonLoadState.Success -> Unit
             is PokemonLoadState.Failure -> {
                 Text(state.message)
