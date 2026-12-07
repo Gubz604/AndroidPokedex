@@ -6,6 +6,20 @@ import java.net.URL
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 
+private val catalogTypeNames = listOf(
+    "normal", "fire", "water", "electric", "grass", "ice",
+    "fighting", "poison", "ground", "flying", "psychic", "bug",
+    "rock", "ghost", "dragon", "dark", "steel", "fairy"
+)
+
+suspend fun fetchSupportedCatalog(): List<Pokemon> {
+    val species = fetchSupportedSpecies()
+    val memberships = catalogTypeNames.flatMap { type ->
+        fetchTypeMemberships(type)
+    }
+    return buildPokemonCatalog(species, memberships)
+}
+
 suspend fun fetchSupportedSpecies(): List<PokemonSpeciesSummary> {
     return (1..5).flatMap { generationId ->
         fetchGenerationSpecies(generationId)

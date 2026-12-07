@@ -38,4 +38,14 @@ class PokeApiClientTest {
         val species = fetchSupportedSpecies()
         assertEquals(supportedPokedexIds.toList(), species.map { it.id })
     }
+
+    @Test
+    fun fetchesCompleteTypedCatalog() = runBlocking {
+        val catalog = fetchSupportedCatalog()
+
+        assertEquals(supportedPokedexIds.toList(), catalog.map { it.id })
+        assertEquals(listOf("Grass", "Poison"), catalog.single { it.id == 1 }.types)
+        assertEquals(listOf("Fairy"), catalog.single { it.id == 35 }.types)
+        assertEquals(listOf("Bug", "Steel"), catalog.single { it.id == 649 }.types)
+    }
 }
