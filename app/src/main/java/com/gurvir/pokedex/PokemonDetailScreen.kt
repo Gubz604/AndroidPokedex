@@ -29,11 +29,10 @@ fun PokemonDetailScreen(
     position: Int? = null,
     total: Int = 0,
 ) {
-    val number = pokemon.id.toString().padStart(3, '0')
     val context = LocalContext.current
     val shareText = stringResource(
         R.string.pokemon_share_text,
-        number,
+        pokemon.displayNumber,
         pokemon.name,
         pokemon.types.joinToString(" / ")
     )
@@ -45,7 +44,7 @@ fun PokemonDetailScreen(
         verticalArrangement = Arrangement.spacedBy(8.dp)
     ) {
         Text(
-            text = "#$number",
+            text = pokemon.displayNumber,
             style = MaterialTheme.typography.headlineLarge,
             fontSize = 52.sp
         )

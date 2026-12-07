@@ -193,13 +193,10 @@ fun PokemonEntry(
     onViewDetails: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    val number = pokemon.id.toString().padStart(3, '0')
-
-
     Column(
         modifier = modifier.fillMaxWidth().clickable(onClick = onClick).padding(12.dp)
     ) {
-        Text(text = "#$number ${pokemon.name}")
+        Text(text = "${pokemon.displayNumber} ${pokemon.name}")
         if (isExpanded) {
             Text(text = "Type: ${pokemon.types.joinToString(" / ")}")
             TextButton(onClick = onViewDetails) {
