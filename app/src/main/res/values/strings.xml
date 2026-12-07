@@ -16,4 +16,5 @@
     <string name="pokemon_generation">Generation %1$s</string>
     <string name="filter_all_generations">All generations</string>
     <string name="pokemon_result_count">%1$d of %2$d Pokémon</string>
+    <string name="pokemon_artwork">Official artwork of %1$s</string>
 </resources>

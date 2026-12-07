@@ -10,7 +10,7 @@ import org.json.JSONException
 import java.io.IOException
 
 class PokedexViewModel(
-    private val loadPokemon: suspend (Int) -> Pokemon
+    private val loadCatalog: suspend () -> List<Pokemon>
 ) : ViewModel() {
 
     private val pokemonIds = listOf(4, 7, 25)
@@ -38,21 +38,8 @@ class PokedexViewModel(
         )
         viewModelScope.launch {
             try {
-                val downloaded = pokemonIds.map { id ->
-                    val saved = downloadedById[id]
-                    if (saved != null) {
-                        saved
-                    } else {
-                        val pokemon = loadPokemon(id)
-                        downloadedById[id] = pokemon
-                        loadState = PokemonLoadState.Loading(
-                            completed = downloadedById.size,
-                            total = pokemonIds.size
-                        )
-                        pokemon
-                    }
-                }
-                loadState = PokemonLoadState.Success(downloaded)
+                val catalog = loadCatalog()
+                loadState = PokemonLoadState.Success(catalog)
             } catch (error: IOException) {
                 loadState = PokemonLoadState
                     .Failure("Couldn’t load all Pokemon. You can still browse the local entries.")

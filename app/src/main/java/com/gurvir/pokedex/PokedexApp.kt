@@ -24,12 +24,12 @@ sealed interface PokemonLoadState {
 @Composable
 fun PokedexApp(
     modifier: Modifier = Modifier,
-    loadPokemon: suspend (Int) -> Pokemon = ::fetchPokemon
+    loadCatalog: suspend () -> List<Pokemon> = ::fetchSupportedCatalog
     ) {
     val localPokemon = LocalPokemonRepository.getPokemon()
 
     val model: PokedexViewModel = viewModel {
-        PokedexViewModel(loadPokemon)
+        PokedexViewModel(loadCatalog)
     }
 
     Column(modifier = modifier) {
@@ -52,10 +52,9 @@ fun PokedexApp(
             }
         }
 
-        val visibleCatalog = if (state is PokemonLoadState.Success) {
-            localPokemon + state.pokemon
-        } else {
-            localPokemon
+        val visibleCatalog = when (state) {
+            is PokemonLoadState.Success -> state.pokemon
+            else -> localPokemon
         }
 
         PokedexHomeScreen(pokemonList = visibleCatalog)

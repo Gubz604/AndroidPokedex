@@ -21,64 +21,37 @@ class PokedexAppTest {
     val composeRule = createComposeRule()
 
     @Test
-    fun retryLoadsPikachuAfterFailedDownload() {
-        var hasFailedForSquirtle = false
-        val finishSquirtleRetry = CompletableDeferred<Unit>()
-        val requestedIds = mutableListOf<Int>()
+    fun retryReplacesLocalPokemonWithDownloadedCatalog() {
+        var catalogRequests = 0
+        val downloadedCatalog = listOf(
+            Pokemon(1, "Bulbasaur", listOf("Grass", "Poison")),
+            Pokemon(649, "Genesect", listOf("Bug", "Steel"))
+        )
 
         composeRule.setContent {
             PokedexTheme {
-                PokedexApp(loadPokemon = { id ->
-                    requestedIds.add(id)
-
-                    if (id == 7) {
-                        if (!hasFailedForSquirtle) {
-                            hasFailedForSquirtle = true
-                            throw IOException("Simulated failure while loading Squirtle")
-                        }
-                        finishSquirtleRetry.await()
+                PokedexApp(loadCatalog = {
+                    catalogRequests++
+                    if (catalogRequests == 1) {
+                        throw IOException("Simulated catalog download failure")
                     }
-
-                    when (id) {
-                        4 -> Pokemon(4, "Charmander", listOf("Fire"))
-                        7 -> Pokemon(7, "Squirtle", listOf("Water"))
-                        25 -> Pokemon(25, "Pikachu", listOf("Electric"))
-                        else -> error("Unexpected Pokemon ID in test: $id")
-                    }
+                    downloadedCatalog
                 })
             }
         }
 
-        val search = composeRule.onNode(hasSetTextAction())
-
         composeRule.onNodeWithText("Retry").assertIsDisplayed()
-        search.performTextReplacement("#004")
-        composeRule.onNodeWithText("#004 Charmander").assertDoesNotExist()
+        composeRule.onNodeWithText("7 of 7 Pokémon").assertIsDisplayed()
 
-        composeRule.runOnIdle {
-            assertEquals(listOf(4, 7), requestedIds.toList())
-        }
         composeRule.onNodeWithText("Retry").performClick()
-        val retryProgress = InstrumentationRegistry.getInstrumentation()
-            .targetContext
-            .getString(R.string.pokemon_loading_progress, 1, 3)
 
-        composeRule.onNodeWithText(retryProgress).assertIsDisplayed()
-        finishSquirtleRetry.complete(Unit)
-        composeRule.runOnIdle {
-            assertEquals(listOf(4, 7, 7, 25), requestedIds.toList())
-        }
-
-
-        val charmanderRow = composeRule.onNodeWithText("#004 Charmander")
-        charmanderRow.assertExists()
-        charmanderRow.assertIsDisplayed()
-
-        search.performTextReplacement("#007")
-        composeRule.onNodeWithText("#007 Squirtle").assertIsDisplayed()
-
-        search.performTextReplacement("#025")
-        composeRule.onNodeWithText("#025 Pikachu").assertIsDisplayed()
+        composeRule.onNodeWithText("2 of 2 Pokémon").assertIsDisplayed()
         composeRule.onNodeWithText("Retry").assertDoesNotExist()
+        composeRule.onNode(hasSetTextAction()).performTextReplacement("#649")
+        composeRule.onNodeWithText("#649 Genesect").assertIsDisplayed()
+
+        composeRule.runOnIdle {
+            assertEquals(2, catalogRequests)
+        }
     }
 }
