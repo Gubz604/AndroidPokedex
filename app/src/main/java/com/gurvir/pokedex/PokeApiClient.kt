@@ -12,6 +12,11 @@ suspend fun fetchSupportedSpecies(): List<PokemonSpeciesSummary> {
     }
 }
 
+suspend fun fetchTypeMemberships(type: String): List<PokemonTypeMembership> {
+    val url = URL("https://pokeapi.co/api/v2/type/${type.lowercase()}/")
+    return parseTypeMemberships(fetchJson(url))
+}
+
 private suspend fun fetchJson(url: URL): String = withContext(Dispatchers.IO) {
     val connection = url.openConnection() as HttpURLConnection
 

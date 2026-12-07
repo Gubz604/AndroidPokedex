@@ -3,6 +3,7 @@ package com.gurvir.pokedex
 import kotlinx.coroutines.runBlocking
 import org.junit.Test
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertTrue
 
 class PokeApiClientTest {
 
@@ -21,6 +22,15 @@ class PokeApiClientTest {
         assertEquals(expectedIds, species.map { it.id })
         assertEquals("Victini", species.first().name)
         assertEquals("Genesect", species.last().name)
+    }
+
+    @Test
+    fun fetchesByTypeMemberships() = runBlocking {
+        val memberships = fetchTypeMemberships("poison")
+
+        assertTrue(PokemonTypeMembership(1, "Poison", 2) in memberships)
+        assertTrue(PokemonTypeMembership(23, "Poison", 1) in memberships)
+        assertTrue(memberships.all { it.pokemonId in supportedPokedexIds })
     }
 
     @Test

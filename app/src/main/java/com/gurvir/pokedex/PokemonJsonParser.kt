@@ -40,3 +40,26 @@ fun parseGenerationSpecies(json: String): List<PokemonSpeciesSummary> {
 
     return species.sortedBy { it.id }
 }
+
+fun parseTypeMemberships(json: String): List<PokemonTypeMembership> {
+    val root = JSONObject(json)
+    val type = root.getString("name").replaceFirstChar { it.uppercase() }
+    val entries = root.getJSONArray("pokemon")
+    val memberships = mutableListOf<PokemonTypeMembership>()
+
+    for (index in 0 until entries.length()) {
+        val entry = entries.getJSONObject(index)
+        val slot = entry.getInt("slot")
+        val url = entry.getJSONObject("pokemon").getString("url")
+        val idText = url.trimEnd('/').substringAfterLast('/')
+        val pokemonId = idText.toInt()
+
+        if (pokemonId in supportedPokedexIds) {
+            memberships.add(
+                PokemonTypeMembership(pokemonId = pokemonId, type = type, slot = slot)
+            )
+        }
+    }
+
+    return memberships
+}
