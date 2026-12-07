@@ -63,3 +63,14 @@ fun parseTypeMemberships(json: String): List<PokemonTypeMembership> {
 
     return memberships
 }
+
+fun parsePokemonMeasurements(json: String): PokemonMeasurements {
+    val root = JSONObject(json)
+    val heightDecimetres = root.getInt("height")
+    val weightHectograms = root.getInt("weight")
+
+    return PokemonMeasurements(
+        heightDecimetres = heightDecimetres,
+        weightHectograms = weightHectograms
+    )
+}

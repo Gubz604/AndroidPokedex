@@ -23,4 +23,12 @@ class PokemonJsonParserTest {
 
         assertEquals(expected, parsePokemon(json))
     }
+
+    @Test
+    fun parsesPokemonMeasurements() {
+        val measurements = parsePokemonMeasurements("""{"height":7,"weight":69}""")
+
+        assertEquals(0.7, measurements.heightMetres, 0.0001)
+        assertEquals(6.9, measurements.weightKilograms, 0.0001)
+    }
 }
