@@ -81,4 +81,24 @@ class PokemonJsonParserTest {
             details.englishFlavorTextByVersion
         )
     }
+
+    @Test
+    fun parsesAbilitiesInSlotOrderAndPreservesHiddenFlag() {
+        val json = """
+        {
+          "abilities": [
+            {"slot": 3, "is_hidden": true, "ability": {"name": "solar-power"}},
+            {"slot": 1, "is_hidden": false, "ability": {"name": "blaze"}}
+          ]
+        }
+    """.trimIndent()
+
+        assertEquals(
+            listOf(
+                PokemonAbility(name = "blaze", slot = 1, isHidden = false),
+                PokemonAbility(name = "solar-power", slot = 3, isHidden = true)
+            ),
+            parsePokemonAbilities(json)
+        )
+    }
 }

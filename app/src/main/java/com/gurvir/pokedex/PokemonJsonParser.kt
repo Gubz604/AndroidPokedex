@@ -76,6 +76,20 @@ fun parsePokemonMeasurements(json: String): PokemonMeasurements {
     )
 }
 
+fun parsePokemonAbilities(json: String): List<PokemonAbility> {
+    val entries = JSONObject(json).getJSONArray("abilities")
+
+    return (0 until entries.length()).map { index ->
+        val entry = entries.getJSONObject(index)
+
+        PokemonAbility(
+            name = entry.getJSONObject("ability").getString("name"),
+            slot = entry.getInt("slot"),
+            isHidden = entry.getBoolean("is_hidden")
+        )
+    }.sortedBy { it.slot }
+}
+
 fun parseEnglishGenus(json: String): String? =
     findEnglishGenus(JSONObject(json).getJSONArray("genera"))
 
