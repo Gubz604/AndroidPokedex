@@ -39,4 +39,7 @@
     <string name="pokemon_genderless">Gender: Genderless</string>
     <string name="pokemon_gender_ratio">Gender ratio: %1$.1f%% female / %2$.1f%% male</string>
     <string name="base_stat_total">Total: %1$d</string>
+    <string name="species_details_unavailable">Couldn’t load species details for this Pokémon.</string>
+    <string name="retry_species_details">Retry species details</string>
+    <string name="pokemon_sprite">Sprite of %1$s</string>
 </resources>

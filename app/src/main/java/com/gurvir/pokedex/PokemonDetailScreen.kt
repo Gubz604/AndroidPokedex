@@ -73,13 +73,16 @@ fun PokemonDetailScreen(
     )
 
     var speciesDetails by remember(pokemon.id) { mutableStateOf<PokemonSpeciesDetails?>(null) }
-    LaunchedEffect(pokemon.id) {
-        speciesDetails = try {
-            loadSpeciesDetails(pokemon.id)
+    var speciesLoadFailed by remember(pokemon.id) { mutableStateOf(false) }
+    var speciesAttempt by remember(pokemon.id) { mutableStateOf(0) }
+    LaunchedEffect(pokemon.id, speciesAttempt) {
+        speciesLoadFailed = false
+        try {
+            speciesDetails = loadSpeciesDetails(pokemon.id)
         } catch (error: IOException) {
-            null
+            speciesLoadFailed = true
         } catch (error: JSONException) {
-            null
+            speciesLoadFailed = true
         }
     }
 
@@ -115,6 +118,12 @@ fun PokemonDetailScreen(
             text = pokemon.name,
             style = MaterialTheme.typography.headlineMedium
         )
+        if (speciesLoadFailed) {
+            Text(text = stringResource(R.string.species_details_unavailable))
+            TextButton(onClick = { speciesAttempt++ }) {
+                Text(text = stringResource(R.string.retry_species_details))
+            }
+        }
         speciesDetails?.genus.let { category ->
             if (category != null) {
                 Text(text = category, style = MaterialTheme.typography.bodySmall)

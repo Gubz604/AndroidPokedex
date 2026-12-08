@@ -5,6 +5,7 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
@@ -22,11 +23,13 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.FilterQuality
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
+import coil3.compose.AsyncImage
 import com.gurvir.pokedex.ui.theme.PokedexTheme
 import kotlin.collections.contains
 
@@ -34,6 +37,12 @@ private enum class PokemonSortOrder {
     NUMBER,
     NAME
 }
+// Gen 5 animated battle sprites
+//private const val SPRITE_BASE_URL =
+//    "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/versions/generation-v/black-white/animated"
+
+private const val SPRITE_BASE_URL =
+    "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/versions/generation-v/icons"
 
 @Composable
 fun PokedexHomeScreen(
@@ -204,6 +213,12 @@ fun PokemonEntry(
     ) {
         Text(text = "${pokemon.displayNumber} ${pokemon.name}")
         if (isExpanded) {
+            AsyncImage(
+                model = "$SPRITE_BASE_URL/${pokemon.id}.png",
+                contentDescription = stringResource(R.string.pokemon_sprite, pokemon.name),
+                modifier = Modifier.size(96.dp),
+                filterQuality = FilterQuality.High
+            )
             Text(text = "Type: ${pokemon.types.joinToString(" / ")}")
             TextButton(onClick = onViewDetails) {
                 Text("View Details")

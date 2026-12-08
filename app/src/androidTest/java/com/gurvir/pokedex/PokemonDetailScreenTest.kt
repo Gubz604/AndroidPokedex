@@ -17,6 +17,7 @@ import androidx.test.platform.app.InstrumentationRegistry
 import com.gurvir.pokedex.ui.theme.PokedexTheme
 import org.junit.Rule
 import org.junit.Test
+import java.io.IOException
 
 class PokemonDetailScreenTest {
 
@@ -157,5 +158,59 @@ class PokemonDetailScreenTest {
         composeRule.onNodeWithText("Gen V").performClick()
         composeRule.onNodeWithText(blackEntry).performScrollTo().assertIsDisplayed()
         composeRule.onNodeWithText(debutMessage).assertDoesNotExist()
+    }
+
+    @Test
+    fun retryPartialFailure() {
+        val details = PokemonSpeciesDetails(
+            genus = "Seed Pokémon",
+            eggGroups = listOf("monster", "plant"),
+            englishFlavorTextByVersion = mapOf(
+                "black" to "Entry from Black.",
+                "emerald" to "Entry from Emerald."
+            )
+        )
+
+        var speciesCalls = 0
+
+        composeRule.setContent {
+            PokedexTheme {
+                PokemonDetailScreen(
+                    pokemon = Pokemon(1, "Bulbasaur", listOf("Grass", "Poison")),
+                    loadSpeciesDetails = {
+                        speciesCalls++
+                        if (speciesCalls == 1) throw IOException("Simulated offline request")
+
+                        PokemonSpeciesDetails(
+                            genus = "Seed Pokémon",
+                            eggGroups = listOf("monster", "plant")
+                        )
+                    },
+                    loadPokemonDetails = {
+                        PokemonDetails(
+                            measurements = PokemonMeasurements(7, 69),
+                            abilities = listOf(
+                                PokemonAbility(name = "overgrow", slot = 1, isHidden = false),
+                                PokemonAbility(name = "chlorophyll", slot = 3, isHidden = true)
+                            ),
+                            learnset = PokemonLearnset(
+                                levelUpMovesByVersionGroup = mapOf(
+                                    "black-white" to listOf(LevelUpMove("tackle", 3)),
+                                    "emerald" to listOf(LevelUpMove("vine-whip", 7))
+                                )
+                            )
+                        )
+                    }
+                )
+            }
+        }
+
+        val retry = composeRule.onNodeWithText("Retry species details")
+
+        retry.performScrollTo().assertIsDisplayed()
+        composeRule.onNodeWithText("Seed Pokémon").assertDoesNotExist()
+        retry.performClick()
+        composeRule.onNodeWithText("Seed Pokémon").performScrollTo().assertIsDisplayed()
+        composeRule.onNodeWithText("Retry species details").assertDoesNotExist()
     }
 }
