@@ -69,6 +69,10 @@ class PokemonDetailScreenTest {
                             abilities = listOf(
                                 PokemonAbility(name = "overgrow", slot = 1, isHidden = false),
                                 PokemonAbility(name = "chlorophyll", slot = 3, isHidden = true)
+                            ),
+                            levelUpMovesByVersionGroup = mapOf(
+                                "black-white" to listOf(LevelUpMove("tackle", 3)),
+                                "emerald" to listOf(LevelUpMove("vine-whip", 7))
                             )
                         )
                     }

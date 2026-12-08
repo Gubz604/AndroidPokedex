@@ -41,15 +41,15 @@ private const val ARTWORK_BASE_URL =
 private enum class EntryGame(
     val generationLabel: String,
     val versionKey: String,
+    val versionGroupKey: String,
     val gameTitle: String
 ) {
-    RED("Gen I", "red", "Pokémon Red"),
-    GOLD("Gen II", "gold", "Pokémon Gold"),
-    EMERALD("Gen III", "emerald", "Pokémon Emerald"),
-    PLATINUM("Gen IV", "platinum", "Pokémon Platinum"),
-    BLACK("Gen V", "black", "Pokémon Black")
+    RED("Gen I", "red", "red-blue", "Pokémon Red"),
+    GOLD("Gen II", "gold", "gold-silver", "Pokémon Gold"),
+    EMERALD("Gen III", "emerald", "emerald", "Pokémon Emerald"),
+    PLATINUM("Gen IV", "platinum", "platinum", "Pokémon Platinum"),
+    BLACK("Gen V", "black", "black-white", "Pokémon Black")
 }
-
 @Composable
 fun PokemonDetailScreen(
     pokemon: Pokemon,
@@ -231,6 +231,25 @@ fun PokemonDetailScreen(
 
             val entry = details.englishFlavorTextByVersion[selectedGame.versionKey]
             Text(text = entry ?: stringResource(R.string.no_english_pokedex_entry))
+        }
+        pokemonDetails?.let { details ->
+            val moves = details.levelUpMovesByVersionGroup[selectedGame.versionGroupKey].orEmpty()
+
+            Text(
+                text = stringResource(R.string.level_up_moves_for_game, selectedGame.gameTitle),
+                style = MaterialTheme.typography.titleMedium
+            )
+
+            if (moves.isEmpty()) {
+                Text(text = stringResource(R.string.no_level_up_moves))
+            } else {
+                for (move in moves) {
+                    val name = move.name.split('-').joinToString(" ") { word ->
+                        word.replaceFirstChar { it.uppercase() }
+                    }
+                    Text(text = stringResource(R.string.level_up_move_row, move.level, name))
+                }
+            }
         }
         Row {
             TextButton(
