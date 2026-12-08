@@ -101,4 +101,24 @@ class PokemonJsonParserTest {
             parsePokemonAbilities(json)
         )
     }
+
+    @Test
+    fun parsesBaseStatValuesAndPreservesTheirNames() {
+        val json = """
+        {
+          "stats": [
+            {"base_stat": 45, "effort": 0, "stat": {"name": "hp"}},
+            {"base_stat": 65, "effort": 1, "stat": {"name": "special-attack"}}
+          ]
+        }
+    """.trimIndent()
+
+        assertEquals(
+            listOf(
+                PokemonBaseStat("hp", 45),
+                PokemonBaseStat("special-attack", 65)
+            ),
+            parsePokemonBaseStats(json)
+        )
+    }
 }

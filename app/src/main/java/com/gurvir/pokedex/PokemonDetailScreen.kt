@@ -163,6 +163,24 @@ fun PokemonDetailScreen(
                         )
                     }
                 }
+
+                if (current.baseStats.isNotEmpty()) {
+                    Text(
+                        text = stringResource(R.string.current_base_stats),
+                        style = MaterialTheme.typography.titleMedium
+                    )
+
+                    for (stat in current.baseStats) {
+                        val label = when (stat.name) {
+                            "hp" -> "HP"
+                            else -> stat.name.split('-').joinToString(" ") { word ->
+                                word.replaceFirstChar { it.uppercase() }
+                            }
+                        }
+
+                        Text(text = stringResource(R.string.base_stat_row, label, stat.value))
+                    }
+                }
             }
             measurementLoadFailed -> Text(
                 text = stringResource(R.string.measurements_unavailable)

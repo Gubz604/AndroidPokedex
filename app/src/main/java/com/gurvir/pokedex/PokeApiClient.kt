@@ -75,7 +75,8 @@ suspend fun fetchPokemonDetails(id: Int): PokemonDetails {
     val json = fetchJson(url)
     return PokemonDetails(
         measurements = parsePokemonMeasurements(json),
-        abilities = parsePokemonAbilities(json)
+        abilities = parsePokemonAbilities(json),
+        baseStats = parsePokemonBaseStats(json)
     )
 }
 

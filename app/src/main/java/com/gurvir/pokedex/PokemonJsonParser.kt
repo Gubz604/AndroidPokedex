@@ -143,3 +143,15 @@ private fun parseEnglishFlavorTextByVersion(entries: JSONArray): Map<String, Str
 
     return textByVersion
 }
+
+fun parsePokemonBaseStats(json: String): List<PokemonBaseStat> {
+    val entries = JSONObject(json).getJSONArray("stats")
+
+    return (0 until entries.length()).map { index ->
+        val entry = entries.getJSONObject(index)
+        PokemonBaseStat(
+            name = entry.getJSONObject("stat").getString("name"),
+            value = entry.getInt("base_stat")
+        )
+    }
+}
