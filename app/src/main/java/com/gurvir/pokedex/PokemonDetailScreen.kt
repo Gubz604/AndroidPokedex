@@ -25,6 +25,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
@@ -42,13 +43,14 @@ private enum class EntryGame(
     val generationLabel: String,
     val versionKey: String,
     val versionGroupKey: String,
-    val gameTitle: String
+    val gameTitle: String,
+    val generationNumber: Int,
 ) {
-    RED("Gen I", "red", "red-blue", "Pokémon Red"),
-    GOLD("Gen II", "gold", "gold-silver", "Pokémon Gold"),
-    EMERALD("Gen III", "emerald", "emerald", "Pokémon Emerald"),
-    PLATINUM("Gen IV", "platinum", "platinum", "Pokémon Platinum"),
-    BLACK("Gen V", "black", "black-white", "Pokémon Black")
+    RED("Gen I", "red", "red-blue", "Pokémon Red", 1),
+    GOLD("Gen II", "gold", "gold-silver", "Pokémon Gold", 2),
+    EMERALD("Gen III", "emerald", "emerald", "Pokémon Emerald",3 ),
+    PLATINUM("Gen IV", "platinum", "platinum", "Pokémon Platinum", 4),
+    BLACK("Gen V", "black", "black-white", "Pokémon Black", 5)
 }
 @Composable
 fun PokemonDetailScreen(
@@ -213,13 +215,17 @@ fun PokemonDetailScreen(
                 .height(200.dp),
             contentScale = ContentScale.Fit
         )
+
         speciesDetails?.let { details ->
             Text(
                 text = stringResource(R.string.pokedex_entry_for_game, selectedGame.gameTitle),
                 style = MaterialTheme.typography.titleMedium
             )
 
-            LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            LazyRow(
+                modifier = Modifier.testTag("generationSelector"),
+                horizontalArrangement = Arrangement.spacedBy(8.dp)
+            ) {
                 items(EntryGame.entries.toList()) { game ->
                     FilterChip(
                         selected = selectedGame == game,
@@ -228,41 +234,66 @@ fun PokemonDetailScreen(
                     )
                 }
             }
+            val debut = pokemon.generation
 
-            val entry = details.englishFlavorTextByVersion[selectedGame.versionKey]
-            Text(text = entry ?: stringResource(R.string.no_english_pokedex_entry))
-        }
-        pokemonDetails?.let { details ->
-            val group = selectedGame.versionGroupKey
-            val moves = details.learnset.levelUpMovesByVersionGroup[group].orEmpty()
-            val machineMoves = details.learnset.machineMovesByVersionGroup[group].orEmpty()
-
-            Text(
-                text = stringResource(R.string.level_up_moves_for_game, selectedGame.gameTitle),
-                style = MaterialTheme.typography.titleMedium
-            )
-
-            if (moves.isEmpty()) {
-                Text(text = stringResource(R.string.no_level_up_moves))
+            if (debut != null && selectedGame.generationNumber < debut.number) {
+                Text(
+                    text = stringResource(
+                        R.string.pokemon_not_yet_introduced,
+                        pokemon.name,
+                        debut.numeral
+                    )
+                )
             } else {
-                for (move in moves) {
-                    val name = move.name.split('-').joinToString(" ") { word ->
-                        word.replaceFirstChar { it.uppercase() }
+
+                val entry = details.englishFlavorTextByVersion[selectedGame.versionKey]
+                Text(text = entry ?: stringResource(R.string.no_english_pokedex_entry))
+
+                pokemonDetails?.let { details ->
+                    val group = selectedGame.versionGroupKey
+                    val moves = details.learnset.levelUpMovesByVersionGroup[group].orEmpty()
+                    val machineMoves = details.learnset.machineMovesByVersionGroup[group].orEmpty()
+
+                    Text(
+                        text = stringResource(
+                            R.string.level_up_moves_for_game,
+                            selectedGame.gameTitle
+                        ),
+                        style = MaterialTheme.typography.titleMedium
+                    )
+
+                    if (moves.isEmpty()) {
+                        Text(text = stringResource(R.string.no_level_up_moves))
+                    } else {
+                        for (move in moves) {
+                            val name = move.name.split('-').joinToString(" ") { word ->
+                                word.replaceFirstChar { it.uppercase() }
+                            }
+                            Text(
+                                text = stringResource(
+                                    R.string.level_up_move_row,
+                                    move.level,
+                                    name
+                                )
+                            )
+                        }
                     }
-                    Text(text = stringResource(R.string.level_up_move_row, move.level, name))
-                }
-            }
 
-            Text(
-                text = stringResource(R.string.machine_moves_for_game, selectedGame.gameTitle),
-                style = MaterialTheme.typography.titleMedium
-            )
+                    Text(
+                        text = stringResource(
+                            R.string.machine_moves_for_game,
+                            selectedGame.gameTitle
+                        ),
+                        style = MaterialTheme.typography.titleMedium
+                    )
 
-            if (machineMoves.isEmpty()) {
-                Text(text = stringResource(R.string.no_machine_moves))
-            } else {
-                for (name in machineMoves) {
-                    Text(text = formatMoveName(name))
+                    if (machineMoves.isEmpty()) {
+                        Text(text = stringResource(R.string.no_machine_moves))
+                    } else {
+                        for (name in machineMoves) {
+                            Text(text = formatMoveName(name))
+                        }
+                    }
                 }
             }
         }

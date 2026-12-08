@@ -5,10 +5,10 @@ internal val supportedPokedexIds = PokemonGeneration.I.ids.first..PokemonGenerat
 internal val Pokemon.generation: PokemonGeneration?
     get() = PokemonGeneration.entries.firstOrNull { id in it.ids }
 
-internal enum class PokemonGeneration(val ids: IntRange, val numeral: String) {
-    I(1..151, "I"),
-    II(152..251, "II"),
-    III(252..386, "III"),
-    IV(387..493, "IV"),
-    V(494..649, "V")
+internal enum class PokemonGeneration(val ids: IntRange, val numeral: String, val number: Int) {
+    I(1..151, "I", 1),
+    II(152..251, "II", 2),
+    III(252..386, "III", 3),
+    IV(387..493, "IV", 4),
+    V(494..649, "V", 5)
 }

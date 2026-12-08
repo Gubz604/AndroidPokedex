@@ -5,10 +5,13 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsNotDisplayed
+import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.junit4.createComposeRule
+import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
+import androidx.compose.ui.test.performScrollToNode
 import androidx.compose.ui.unit.dp
 import androidx.test.platform.app.InstrumentationRegistry
 import com.gurvir.pokedex.ui.theme.PokedexTheme
@@ -98,5 +101,61 @@ class PokemonDetailScreenTest {
             .performScrollTo()
             .assertIsDisplayed()
         composeRule.onNodeWithText(missingEntry).assertDoesNotExist()
+    }
+
+    @Test
+    fun showsDebutMessageOnlyForGenerationsBeforeSnivy() {
+        val blackEntry = "Snivy's Black entry."
+
+        val details = PokemonSpeciesDetails(
+            genus = "Grass Snake Pokémon",
+            eggGroups = listOf("monster", "plant"),
+            englishFlavorTextByVersion = mapOf(
+                "black" to blackEntry,
+            )
+        )
+
+        composeRule.setContent {
+            PokedexTheme {
+                PokemonDetailScreen(
+                    pokemon = Pokemon(495, "Snivy", listOf("Grass")),
+                    loadSpeciesDetails = { details },
+                    loadPokemonDetails = {
+                        PokemonDetails(
+                            measurements = PokemonMeasurements(6, 81),
+                            abilities = listOf(
+                                PokemonAbility(name = "overgrow", slot = 1, isHidden = false),
+                                PokemonAbility(name = "contrary", slot = 2, isHidden = true)
+                            ),
+                            learnset = PokemonLearnset(
+                                levelUpMovesByVersionGroup = mapOf(
+                                    "black-white" to listOf(LevelUpMove("tackle", 3)),
+                                )
+                            )
+                        )
+                    }
+                )
+            }
+        }
+
+        val debutMessage = "Snivy was introduced in Gen V."
+        val selector = composeRule.onNodeWithTag("generationSelector")
+
+        selector.performScrollTo().performScrollToNode(hasText("Gen IV"))
+        composeRule.onNodeWithText("Gen IV").performClick()
+        composeRule.onNodeWithText(debutMessage).performScrollTo().assertIsDisplayed()
+        composeRule.onNodeWithText(blackEntry).assertDoesNotExist()
+
+        val context = InstrumentationRegistry.getInstrumentation().targetContext
+        val levelUpHeading = context.getString(R.string.level_up_moves_for_game, "Pokémon Platinum")
+        val machineHeading = context.getString(R.string.machine_moves_for_game, "Pokémon Platinum")
+
+        composeRule.onNodeWithText(levelUpHeading).assertDoesNotExist()
+        composeRule.onNodeWithText(machineHeading).assertDoesNotExist()
+
+        selector.performScrollTo().performScrollToNode(hasText("Gen V"))
+        composeRule.onNodeWithText("Gen V").performClick()
+        composeRule.onNodeWithText(blackEntry).performScrollTo().assertIsDisplayed()
+        composeRule.onNodeWithText(debutMessage).assertDoesNotExist()
     }
 }
