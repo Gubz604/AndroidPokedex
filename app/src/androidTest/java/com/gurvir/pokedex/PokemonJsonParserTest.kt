@@ -159,4 +159,15 @@ class PokemonJsonParserTest {
             learnset.machineMovesByVersionGroup
         )
     }
+
+    @Test
+    fun distinguishesZeroGenderRateFromGenderlessAndMissing() {
+        val zero = """{"genera":[],"egg_groups":[],"gender_rate":0}"""
+        val genderless = """{"genera":[],"egg_groups":[],"gender_rate":-1}"""
+        val missing = """{"genera":[],"egg_groups":[]}"""
+
+        assertEquals(0, parsePokemonSpeciesDetails(zero).genderRate)
+        assertEquals(-1, parsePokemonSpeciesDetails(genderless).genderRate)
+        assertNull(parsePokemonSpeciesDetails(missing).genderRate)
+    }
 }

@@ -121,7 +121,8 @@ fun parsePokemonSpeciesDetails(json: String): PokemonSpeciesDetails {
         },
         englishFlavorTextByVersion = root.optJSONArray("flavor_text_entries")
             ?.let { entries -> parseEnglishFlavorTextByVersion(entries) }
-            .orEmpty()
+            .orEmpty(),
+        genderRate = if (root.isNull("gender_rate")) null else root.getInt("gender_rate")
     )
 }
 

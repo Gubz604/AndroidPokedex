@@ -129,6 +129,21 @@ fun PokemonDetailScreen(
         speciesDetails?.hatchCounter?.let { counter ->
             Text(text = stringResource(R.string.pokemon_hatch_counter, counter))
         }
+        speciesDetails?.genderRate?.let { rate ->
+            when (rate) {
+                -1 -> Text(text = stringResource(R.string.pokemon_genderless))
+                in 0..8 -> {
+                    val femalePercent = rate * 12.5
+                    Text(
+                        text = stringResource(
+                            R.string.pokemon_gender_ratio,
+                            femalePercent,
+                            100.0 - femalePercent
+                        )
+                    )
+                }
+            }
+        }
         Text(
             text = "Type: ${pokemon.types.joinToString(" / ")}",
             style = MaterialTheme.typography.headlineSmall
