@@ -33,4 +33,6 @@
     <string name="level_up_moves_for_game">Level-up moves (%1$s)</string>
     <string name="no_level_up_moves">No level-up moves listed for this game.</string>
     <string name="level_up_move_row">Lv. %1$d · %2$s</string>
+    <string name="machine_moves_for_game">TM/HM moves (%1$s)</string>
+    <string name="no_machine_moves">No TM/HM moves listed for this game.</string>
 </resources>

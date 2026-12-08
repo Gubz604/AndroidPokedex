@@ -145,12 +145,18 @@ class PokemonJsonParserTest {
         }
     """.trimIndent()
 
+        val learnset = parsePokemonLearnset(json)
+
         assertEquals(
             mapOf(
                 "emerald" to listOf(LevelUpMove("tackle", 1), LevelUpMove("growl", 7)),
                 "black-white" to listOf(LevelUpMove("tackle", 3))
             ),
-            parseLevelUpMoves(json)
+            learnset.levelUpMovesByVersionGroup
+        )
+        assertEquals(
+            mapOf("black-white" to listOf("growl")),
+            learnset.machineMovesByVersionGroup
         )
     }
 }

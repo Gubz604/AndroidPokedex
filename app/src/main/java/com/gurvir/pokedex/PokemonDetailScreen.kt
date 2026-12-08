@@ -233,7 +233,9 @@ fun PokemonDetailScreen(
             Text(text = entry ?: stringResource(R.string.no_english_pokedex_entry))
         }
         pokemonDetails?.let { details ->
-            val moves = details.levelUpMovesByVersionGroup[selectedGame.versionGroupKey].orEmpty()
+            val group = selectedGame.versionGroupKey
+            val moves = details.learnset.levelUpMovesByVersionGroup[group].orEmpty()
+            val machineMoves = details.learnset.machineMovesByVersionGroup[group].orEmpty()
 
             Text(
                 text = stringResource(R.string.level_up_moves_for_game, selectedGame.gameTitle),
@@ -248,6 +250,19 @@ fun PokemonDetailScreen(
                         word.replaceFirstChar { it.uppercase() }
                     }
                     Text(text = stringResource(R.string.level_up_move_row, move.level, name))
+                }
+            }
+
+            Text(
+                text = stringResource(R.string.machine_moves_for_game, selectedGame.gameTitle),
+                style = MaterialTheme.typography.titleMedium
+            )
+
+            if (machineMoves.isEmpty()) {
+                Text(text = stringResource(R.string.no_machine_moves))
+            } else {
+                for (name in machineMoves) {
+                    Text(text = formatMoveName(name))
                 }
             }
         }
@@ -279,6 +294,11 @@ fun PokemonDetailScreen(
         }
     }
 }
+
+private fun formatMoveName(name: String): String =
+    name.split('-').joinToString(" ") { word ->
+        word.replaceFirstChar { it.uppercase() }
+    }
 
 @Preview(showBackground = true)
 @Composable

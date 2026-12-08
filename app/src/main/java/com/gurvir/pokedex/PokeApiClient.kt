@@ -77,7 +77,7 @@ suspend fun fetchPokemonDetails(id: Int): PokemonDetails {
         measurements = parsePokemonMeasurements(json),
         abilities = parsePokemonAbilities(json),
         baseStats = parsePokemonBaseStats(json),
-        levelUpMovesByVersionGroup = parseLevelUpMoves(json),
+        learnset = parsePokemonLearnset(json),
     )
 }
 
