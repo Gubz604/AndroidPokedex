@@ -63,7 +63,15 @@ class PokemonDetailScreenTest {
                 PokemonDetailScreen(
                     pokemon = Pokemon(1, "Bulbasaur", listOf("Grass", "Poison")),
                     loadSpeciesDetails = { details },
-                    loadMeasurements = { PokemonMeasurements(7, 69) }
+                    loadPokemonDetails = {
+                        PokemonDetails(
+                            measurements = PokemonMeasurements(7, 69),
+                            abilities = listOf(
+                                PokemonAbility(name = "overgrow", slot = 1, isHidden = false),
+                                PokemonAbility(name = "chlorophyll", slot = 3, isHidden = true)
+                            )
+                        )
+                    }
                 )
             }
         }

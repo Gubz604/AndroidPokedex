@@ -58,7 +58,7 @@ fun PokemonDetailScreen(
     onNext: (() -> Unit)? = null,
     position: Int? = null,
     total: Int = 0,
-    loadMeasurements: suspend (Int) -> PokemonMeasurements = ::fetchPokemonMeasurements,
+    loadPokemonDetails: suspend (Int) -> PokemonDetails = ::fetchPokemonDetails,
     loadSpeciesDetails: suspend (Int) -> PokemonSpeciesDetails = ::fetchPokemonSpeciesDetails,
 ) {
     var selectedGame by rememberSaveable { mutableStateOf(EntryGame.BLACK) }
@@ -81,8 +81,8 @@ fun PokemonDetailScreen(
         }
     }
 
-    var measurements by remember(pokemon.id) {
-        mutableStateOf<PokemonMeasurements?>(null)
+    var pokemonDetails by remember(pokemon.id) {
+        mutableStateOf<PokemonDetails?>(null)
     }
     var measurementLoadFailed by remember(pokemon.id) {
         mutableStateOf(false)
@@ -90,7 +90,7 @@ fun PokemonDetailScreen(
 
     LaunchedEffect(pokemon.id) {
         try {
-            measurements = loadMeasurements(pokemon.id)
+            pokemonDetails = loadPokemonDetails(pokemon.id)
         } catch (error: IOException) {
             measurementLoadFailed = true
         } catch (error: JSONException) {
@@ -131,17 +131,38 @@ fun PokemonDetailScreen(
             text = "Type: ${pokemon.types.joinToString(" / ")}",
             style = MaterialTheme.typography.headlineSmall
         )
-        val current = measurements
+        val current = pokemonDetails
         when {
             current != null -> {
                 Text(text = stringResource(
                     R.string.pokemon_height,
-                    current.heightMetres)
+                    current.measurements.heightMetres)
                 )
                 Text(text = stringResource(
                     R.string.pokemon_weight,
-                    current.weightKilograms)
+                    current.measurements.weightKilograms)
                 )
+
+                if (current.abilities.isNotEmpty()) {
+                    Text(
+                        text = stringResource(R.string.current_abilities),
+                        style = MaterialTheme.typography.titleMedium
+                    )
+
+                    for (ability in current.abilities) {
+                        val name = ability.name
+                            .split('-')
+                            .joinToString(" ") { word -> word.replaceFirstChar { it.uppercase() }}
+
+                        Text(
+                            text = if (ability.isHidden) {
+                                stringResource(R.string.hidden_ability_format, name)
+                            } else {
+                                name
+                            }
+                        )
+                    }
+                }
             }
             measurementLoadFailed -> Text(
                 text = stringResource(R.string.measurements_unavailable)
@@ -228,8 +249,14 @@ fun PokemonDetailScreenPreview() {
     PokedexTheme {
         PokemonDetailScreen(
             pokemon = Pokemon(2, "Ivysaur", listOf("Grass", "Poison")),
-            loadMeasurements = {
-                PokemonMeasurements(10, 30)
+            loadPokemonDetails = {
+                PokemonDetails(
+                    measurements = PokemonMeasurements(7, 69),
+                    abilities = listOf(
+                        PokemonAbility(name = "overgrow", slot = 1, isHidden = false),
+                        PokemonAbility(name = "chlorophyll", slot = 3, isHidden = true)
+                    )
+                )
             }
         )
     }

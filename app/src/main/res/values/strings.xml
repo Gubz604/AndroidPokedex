@@ -26,4 +26,6 @@
     <string name="pokedex_entry_black">Pokédex entry (Pokémon Black)</string>
     <string name="pokedex_entry_for_game">Pokédex entry (%1$s)</string>
     <string name="no_english_pokedex_entry">No English Pokédex entry is available for this game.</string>
+    <string name="current_abilities">Current abilities</string>
+    <string name="hidden_ability_format">%1$s (Hidden)</string>
 </resources>
