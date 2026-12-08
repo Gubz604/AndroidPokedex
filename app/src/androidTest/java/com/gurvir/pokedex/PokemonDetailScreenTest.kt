@@ -7,6 +7,7 @@ import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsNotDisplayed
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onNodeWithText
+import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.unit.dp
 import androidx.test.platform.app.InstrumentationRegistry
@@ -44,5 +45,44 @@ class PokemonDetailScreenTest {
         numberLabel.assertIsNotDisplayed()
         numberLabel.performScrollTo()
         numberLabel.assertIsDisplayed()
+    }
+
+    @Test
+    fun switchingGamesRecoversFromAMissingPokedexEntry() {
+        val details = PokemonSpeciesDetails(
+            genus = "Seed Pokémon",
+            eggGroups = listOf("monster", "plant"),
+            englishFlavorTextByVersion = mapOf(
+                "black" to "Entry from Black.",
+                "emerald" to "Entry from Emerald."
+            )
+        )
+
+        composeRule.setContent {
+            PokedexTheme {
+                PokemonDetailScreen(
+                    pokemon = Pokemon(1, "Bulbasaur", listOf("Grass", "Poison")),
+                    loadSpeciesDetails = { details },
+                    loadMeasurements = { PokemonMeasurements(7, 69) }
+                )
+            }
+        }
+
+        val context = InstrumentationRegistry.getInstrumentation().targetContext
+        val missingEntry = context.getString(R.string.no_english_pokedex_entry)
+
+        composeRule.onNodeWithText("Entry from Black.")
+            .performScrollTo()
+            .assertIsDisplayed()
+
+        composeRule.onNodeWithText("Gen I").performScrollTo().performClick()
+        composeRule.onNodeWithText(missingEntry).performScrollTo().assertIsDisplayed()
+        composeRule.onNodeWithText("Entry from Black.").assertDoesNotExist()
+
+        composeRule.onNodeWithText("Gen III").performScrollTo().performClick()
+        composeRule.onNodeWithText("Entry from Emerald.")
+            .performScrollTo()
+            .assertIsDisplayed()
+        composeRule.onNodeWithText(missingEntry).assertDoesNotExist()
     }
 }
