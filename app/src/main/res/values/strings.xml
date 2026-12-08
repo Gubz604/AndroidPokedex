@@ -24,4 +24,6 @@
     <string name="pokemon_egg_groups">Egg groups: %1$s</string>
     <string name="pokemon_hatch_counter">Initial egg hatch counter: %1$d</string>
     <string name="pokedex_entry_black">Pokédex entry (Pokémon Black)</string>
+    <string name="pokedex_entry_for_game">Pokédex entry (%1$s)</string>
+    <string name="no_english_pokedex_entry">No English Pokédex entry is available for this game.</string>
 </resources>

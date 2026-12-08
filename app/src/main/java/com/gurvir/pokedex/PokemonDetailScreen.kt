@@ -7,8 +7,11 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.lazy.LazyRow
+import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.FilterChip
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -17,6 +20,7 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.layout.ContentScale
@@ -33,6 +37,19 @@ import org.json.JSONException
 
 private const val ARTWORK_BASE_URL =
     "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork"
+
+private enum class EntryGame(
+    val generationLabel: String,
+    val versionKey: String,
+    val gameTitle: String
+) {
+    RED("Gen I", "red", "Pokémon Red"),
+    GOLD("Gen II", "gold", "Pokémon Gold"),
+    EMERALD("Gen III", "emerald", "Pokémon Emerald"),
+    PLATINUM("Gen IV", "platinum", "Pokémon Platinum"),
+    BLACK("Gen V", "black", "Pokémon Black")
+}
+
 @Composable
 fun PokemonDetailScreen(
     pokemon: Pokemon,
@@ -44,6 +61,7 @@ fun PokemonDetailScreen(
     loadMeasurements: suspend (Int) -> PokemonMeasurements = ::fetchPokemonMeasurements,
     loadSpeciesDetails: suspend (Int) -> PokemonSpeciesDetails = ::fetchPokemonSpeciesDetails,
 ) {
+    var selectedGame by rememberSaveable { mutableStateOf(EntryGame.BLACK) }
     val context = LocalContext.current
     val shareText = stringResource(
         R.string.pokemon_share_text,
@@ -156,12 +174,24 @@ fun PokemonDetailScreen(
                 .height(200.dp),
             contentScale = ContentScale.Fit
         )
-        speciesDetails?.englishFlavorTextByVersion?.get("black")?.let { flavorText ->
+        speciesDetails?.let { details ->
             Text(
-                text = stringResource(R.string.pokedex_entry_black),
+                text = stringResource(R.string.pokedex_entry_for_game, selectedGame.gameTitle),
                 style = MaterialTheme.typography.titleMedium
             )
-            Text(text = flavorText)
+
+            LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                items(EntryGame.entries.toList()) { game ->
+                    FilterChip(
+                        selected = selectedGame == game,
+                        onClick = { selectedGame = game },
+                        label = { Text(game.generationLabel) }
+                    )
+                }
+            }
+
+            val entry = details.englishFlavorTextByVersion[selectedGame.versionKey]
+            Text(text = entry ?: stringResource(R.string.no_english_pokedex_entry))
         }
         Row {
             TextButton(
