@@ -121,4 +121,36 @@ class PokemonJsonParserTest {
             parsePokemonBaseStats(json)
         )
     }
+
+    @Test
+    fun groupsLevelUpMovesByGameAndSortsThemByLevel() {
+        val json = """
+        {
+          "moves": [
+            {
+              "move": {"name": "growl"},
+              "version_group_details": [
+                {"move_learn_method":{"name":"machine"}, "version_group":{"name":"black-white"}, "level_learned_at":0},
+                {"move_learn_method":{"name":"level-up"}, "version_group":{"name":"emerald"}, "level_learned_at":7}
+              ]
+            },
+            {
+              "move": {"name": "tackle"},
+              "version_group_details": [
+                {"move_learn_method":{"name":"level-up"}, "version_group":{"name":"emerald"}, "level_learned_at":1},
+                {"move_learn_method":{"name":"level-up"}, "version_group":{"name":"black-white"}, "level_learned_at":3}
+              ]
+            }
+          ]
+        }
+    """.trimIndent()
+
+        assertEquals(
+            mapOf(
+                "emerald" to listOf(LevelUpMove("tackle", 1), LevelUpMove("growl", 7)),
+                "black-white" to listOf(LevelUpMove("tackle", 3))
+            ),
+            parseLevelUpMoves(json)
+        )
+    }
 }

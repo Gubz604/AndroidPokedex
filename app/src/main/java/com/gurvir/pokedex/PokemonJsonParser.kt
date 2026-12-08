@@ -155,3 +155,28 @@ fun parsePokemonBaseStats(json: String): List<PokemonBaseStat> {
         )
     }
 }
+
+fun parseLevelUpMoves(json: String): Map<String, List<LevelUpMove>> {
+    val moves = JSONObject(json).getJSONArray("moves")
+    val byGroup = mutableMapOf<String, MutableList<LevelUpMove>>()
+
+    for (moveIndex in 0 until moves.length()) {
+        val entry = moves.getJSONObject(moveIndex)
+        val name = entry.getJSONObject("move").getString("name")
+        val details = entry.getJSONArray("version_group_details")
+
+        for (detailIndex in 0 until details.length()) {
+            val detail = details.getJSONObject(detailIndex)
+            val method = detail.getJSONObject("move_learn_method").getString("name")
+            if (method != "level-up") continue
+
+            val group = detail.getJSONObject("version_group").getString("name")
+            val level = detail.getInt("level_learned_at")
+            byGroup.getOrPut(group) { mutableListOf() }.add(LevelUpMove(name, level))
+        }
+    }
+
+    return byGroup.mapValues { (_, movesInGroup) ->
+        movesInGroup.sortedBy { it.level }
+    }
+}
