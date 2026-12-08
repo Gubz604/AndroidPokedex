@@ -19,4 +19,7 @@ data class PokemonDetails(
     val abilities: List<PokemonAbility>,
     val baseStats: List<PokemonBaseStat> = emptyList(),
     val learnset: PokemonLearnset = PokemonLearnset()
-)
+) {
+    val baseStatTotal: Int
+        get() = baseStats.sumOf { stat -> stat.value }
+}

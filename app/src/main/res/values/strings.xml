@@ -38,4 +38,5 @@
     <string name="pokemon_not_yet_introduced">%1$s was introduced in Gen %2$s.</string>
     <string name="pokemon_genderless">Gender: Genderless</string>
     <string name="pokemon_gender_ratio">Gender ratio: %1$.1f%% female / %2$.1f%% male</string>
+    <string name="base_stat_total">Total: %1$d</string>
 </resources>

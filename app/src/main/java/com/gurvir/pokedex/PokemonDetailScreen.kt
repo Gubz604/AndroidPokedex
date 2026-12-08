@@ -197,6 +197,10 @@ fun PokemonDetailScreen(
 
                         Text(text = stringResource(R.string.base_stat_row, label, stat.value))
                     }
+                    Text(
+                        text = stringResource(R.string.base_stat_total, current.baseStatTotal),
+                        style = MaterialTheme.typography.titleSmall
+                    )
                 }
             }
             measurementLoadFailed -> Text(
